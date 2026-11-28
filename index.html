@@ -1,0 +1,1008 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SchoolFlow｜中学校 時間割管理</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+:root{--ink:#182535;--muted:#65758a;--line:#dce4ec;--paper:#f4f7fb;--white:#fff;--navy:#153454;--blue:#2474b8;--pale:#eaf3fb;--green:#20856b;--amber:#a96c11;--red:#b34444;--shadow:0 8px 26px #19365312}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}.hidden{display:none!important}
+.top{height:66px;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 24px;position:sticky;top:0;z-index:10;box-shadow:var(--shadow)}.brand{font-size:19px;font-weight:750;letter-spacing:.03em}.brand small{display:block;font-size:10px;letter-spacing:.16em;color:#b9ccdd;font-weight:500}.topright{display:flex;align-items:center;gap:10px;font-size:12px}.pill{border-radius:999px;padding:5px 10px;background:#ffffff20;color:#fff}.layout{display:grid;grid-template-columns:220px 1fr;min-height:calc(100vh - 66px)}aside{background:#fff;border-right:1px solid var(--line);padding:20px 12px}.navlabel{font-size:10px;color:#91a0af;letter-spacing:.14em;font-weight:700;padding:12px 12px 6px}.nav{display:flex;align-items:center;gap:11px;border:0;background:transparent;color:#526276;width:100%;padding:12px;border-radius:9px;text-align:left;margin:3px 0;font-weight:600}.nav.active{background:var(--pale);color:var(--navy)}.nav:hover{background:#f0f4f8}.main{padding:26px;max-width:1500px;width:100%;margin:0 auto}.pagehead{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:22px}.eyebrow{font-size:11px;color:var(--blue);font-weight:800;letter-spacing:.12em}.pagehead h1{margin:4px 0 4px;font-size:25px}.sub{margin:0;color:var(--muted);font-size:13px}.actions{display:flex;gap:8px;flex-wrap:wrap}.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:9px 13px;color:var(--ink);font-weight:650;font-size:13px}.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}.btn.dark{background:var(--navy);border-color:var(--navy);color:white}.btn.danger{color:var(--red)}.btn:disabled{opacity:.45;cursor:not-allowed}.grid{display:grid;gap:16px}.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:16px}.stat,.card{background:var(--white);border:1px solid var(--line);border-radius:13px;box-shadow:var(--shadow)}.stat{padding:16px 18px}.stat span{font-size:11px;color:var(--muted);font-weight:650}.stat strong{display:block;font-size:28px;margin-top:4px;color:var(--navy)}.card{padding:18px;margin-bottom:16px}.card h2{font-size:16px;margin:0 0 12px}.card h3{font-size:13px;margin:18px 0 8px}.muted{color:var(--muted);font-size:12px}.formgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:5px;min-width:0}.field label{font-size:11px;color:#526276;font-weight:700}.field input,.field select,.field textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:9px 10px;background:white;color:var(--ink);min-width:0}.field textarea{min-height:82px;resize:vertical}.field.full{grid-column:1/-1}.field.span2{grid-column:span 2}.inline{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:9px}table{width:100%;border-collapse:collapse;font-size:12px;background:#fff}th,td{padding:10px 11px;border-bottom:1px solid #e9eef3;text-align:left;white-space:nowrap}th{background:#f5f8fb;color:#53657a;font-size:10px;letter-spacing:.04em}tr:last-child td{border-bottom:0}.tag{display:inline-block;border-radius:999px;padding:3px 8px;background:#edf2f7;color:#526276;font-size:10px;font-weight:750}.tag.ok{background:#e6f5ef;color:#167154}.tag.warn{background:#fff3dc;color:#94600d}.tag.bad{background:#fdecec;color:#a53e3e}.sectionrow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}.notice{border-radius:9px;padding:11px 13px;background:#edf5fb;color:#365b79;font-size:12px;line-height:1.6;margin-bottom:14px}.notice.warn{background:#fff6e8;color:#815c1d}.notice.bad{background:#fff0f0;color:#963d3d}.weekgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}.daybox{border:1px solid var(--line);border-radius:10px;padding:11px;background:#fafcfe}.daybox strong{display:block;font-size:13px;margin-bottom:6px}.daybox select{width:100%;padding:7px;border:1px solid var(--line);border-radius:7px;background:#fff}.timetable{width:100%;min-width:760px;table-layout:fixed}.timetable th:first-child{width:90px}.timetable td{white-space:normal;vertical-align:top;height:66px;padding:5px}.slot{background:#f4f8fc;border:1px solid #e0e9f2;border-radius:7px;padding:6px;height:100%;min-height:48px;cursor:pointer}.slot:hover{border-color:var(--blue);background:#edf6ff}.slot b{display:block;font-size:11px;color:#173b5d}.slot small{font-size:10px;color:#62748a;display:block;margin-top:3px}.slot.empty{background:#fff;border-style:dashed;color:#acb7c3;display:flex;align-items:center;justify-content:center}.slot.done{background:#eaf7f0;border-color:#cde9dc}.slot.cancel{background:#fff2f2;border-color:#f1d5d5}.tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);margin-bottom:14px}.tab{border:0;background:transparent;padding:9px 12px;color:var(--muted);font-weight:700;font-size:12px;border-bottom:2px solid transparent}.tab.active{color:var(--blue);border-color:var(--blue)}.empty{padding:30px;text-align:center;color:var(--muted);font-size:13px}.loginwrap{min-height:calc(100vh - 66px);display:grid;place-items:center;padding:20px}.login{width:min(520px,100%);background:#fff;padding:28px;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}.login h1{margin:0 0 6px;font-size:23px}.login p{color:var(--muted);font-size:13px;line-height:1.7}.login .field{margin:12px 0}.login .btn{margin:6px 6px 0 0}.overlay{position:fixed;inset:0;background:#10283d80;display:grid;place-items:center;z-index:20;padding:16px}.modal{background:white;border-radius:14px;padding:22px;width:min(540px,100%);max-height:90vh;overflow:auto;box-shadow:0 20px 60px #0003}.modal h2{margin:0 0 15px;font-size:17px}.modalfoot{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}.toast{position:fixed;bottom:20px;right:20px;background:#172f49;color:white;padding:12px 16px;border-radius:9px;z-index:40;box-shadow:var(--shadow);font-size:13px;max-width:360px}.footerhint{font-size:11px;color:#8b99a8;margin-top:22px}.checkline{display:flex;align-items:center;gap:7px;font-size:12px}.checkline input{width:auto}.login .notice{margin-top:12px}.smallbtn{border:0;background:transparent;color:var(--blue);font-size:11px;font-weight:700;padding:3px 5px}.ruleline{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid #edf1f5;gap:12px;font-size:12px}.ruleline:last-child{border-bottom:0}
+@media(max-width:900px){.layout{grid-template-columns:1fr}aside{display:flex;overflow-x:auto;padding:8px;border-right:0;border-bottom:1px solid var(--line);position:sticky;top:66px;z-index:8}.navlabel{display:none}.nav{width:auto;white-space:nowrap;margin:0;padding:10px}.main{padding:18px}.stats{grid-template-columns:repeat(2,1fr)}.formgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.weekgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.top{padding:0 14px}.main{padding:14px}.pagehead{display:block}.actions{margin-top:12px}.formgrid{grid-template-columns:1fr}.field.span2{grid-column:auto}.stats{gap:9px}.stat{padding:12px}.stat strong{font-size:23px}.weekgrid{grid-template-columns:1fr}}
+@media print{.top,aside,.pagehead .actions,.no-print,.footerhint{display:none!important}#page > section.card:nth-of-type(n+2){display:none!important}.layout{display:block}.main{padding:0;max-width:none}.card{box-shadow:none;border:0;padding:0}.timetable{min-width:0}.timetable td{height:58px}.timetable th,.timetable td{font-size:9px;padding:4px}.printtitle{display:block!important}}
+
+/* Class-oriented timetable: keep class labels fixed on the left while scrolling horizontally. */
+.class-timetable{min-width:1500px;table-layout:fixed;border-collapse:separate;border-spacing:0}
+.class-timetable th,.class-timetable td{min-width:92px;padding:4px;text-align:center;vertical-align:middle}
+.class-timetable thead th{position:sticky;top:0;z-index:5;background:#f5f8fb}
+.class-timetable .sticky-class-col{position:sticky;left:0;z-index:7;width:128px;min-width:128px;max-width:128px;text-align:left;background:#eef3f8;border-right:2px solid #d7e1eb;font-size:12px;font-weight:800}
+.class-timetable tbody .sticky-class-col{z-index:4;background:#f5f8fb}
+.class-timetable td.no-period{background:#f7f9fb;color:#c1cad3;text-align:center}
+.class-timetable .slot{min-height:62px;text-align:left}
+.class-timetable .slot.empty{min-height:62px;text-align:center}
+.slot.draggable{cursor:grab;user-select:none}
+.slot.draggable:active{cursor:grabbing}
+.slot.dragging{opacity:.38;outline:2px dashed var(--blue)}
+.class-timetable td.drag-over{background:#e9f4ff;outline:2px dashed var(--blue);outline-offset:-3px}
+.drag-hint{font-size:11px;color:var(--muted);margin-top:7px}
+@media print{.class-timetable{min-width:0}.class-timetable th,.class-timetable td{min-width:0;padding:2px}.class-timetable .sticky-class-col{position:static;width:76px;min-width:76px;max-width:76px}.class-timetable .slot{min-height:42px;padding:3px}.class-timetable .slot small{font-size:7px}}
+</style></head>
+<body>
+<header class="top"><div class="brand">SchoolFlow <small>JUNIOR HIGH SCHOOL TIMETABLE</small></div><div class="topright"><span id="modePill" class="pill">デモモード</span><span id="userLabel"></span><button id="logoutBtn" class="btn hidden" style="padding:6px 10px">ログアウト</button></div></header>
+<div id="loginView" class="loginwrap"><div class="login"><div class="eyebrow">SCHOOLFLOW / SETUP</div><h1>中学校 時間割管理</h1><p>週ごとの条件を反映した時間割の自動作成、編集、実施時数の集計を行います。まずはデモで操作を試せます。</p>
+<div class="notice">デモモードのデータは、このブラウザ内だけに保存されます。学校全体で共有するには、Supabaseの接続設定とログインが必要です。</div>
+<div class="field"><label>Supabase Project URL</label><input id="sbUrl" placeholder="https://xxxx.supabase.co"></div><div class="field"><label>Supabase Publishable / anon key</label><input id="sbKey" placeholder="eyJ... または sb_publishable_..."></div><div class="inline"><button class="btn" id="saveConn">接続設定を保存</button><button class="btn primary" id="loginBtn">ログイン</button><button class="btn" id="signupBtn">アカウント登録</button></div><div class="field"><label>メールアドレス</label><input type="email" id="email" autocomplete="username"></div><div class="field"><label>パスワード</label><input type="password" id="password" autocomplete="current-password"></div>
+<div class="inline"><button class="btn dark" id="demoBtn">デモで試す</button><button class="smallbtn" id="showConnectHelp">接続方法を見る</button></div><div id="loginMsg" class="muted" style="margin-top:12px"></div></div></div>
+<div id="appView" class="layout hidden"><aside><div class="navlabel">WORKSPACE</div><button class="nav active" data-page="home">▦　ダッシュボード</button><button class="nav" data-page="master">⚙　基本設定</button><button class="nav" data-page="weekly">▤　週の条件設定</button><button class="nav" data-page="schedule">▦　時間割・編集</button><button class="nav" data-page="actual">✓　実施時数・累計</button><button class="nav" data-page="users" id="usersNav">♙　利用者管理</button></aside><main class="main"><div id="page"></div><div class="footerhint">SchoolFlow prototype · データの取扱い・校内利用のルールを確認してから本運用してください。</div></main></div>
+<div id="modalRoot"></div><div id="toast" class="toast hidden"></div>
+<script>
+(()=>{
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const DAYS=['月','火','水','木','金'];
+const id=()=>Math.random().toString(36).slice(2,10);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dateISO=d=>{const x=new Date(d);return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`};
+const academicYear=d=>{let x=new Date(d+'T12:00:00');return x.getMonth()>=3?x.getFullYear():x.getFullYear()-1};
+const monday=d=>{let x=new Date(d+'T12:00:00');let day=(x.getDay()+6)%7;x.setDate(x.getDate()-day);return dateISO(x)};
+const fmtDate=d=>{const x=new Date(d+'T12:00:00');return `${x.getMonth()+1}/${x.getDate()}（${'日月火水木金土'[x.getDay()]}）`};
+const uidOf=(a,id)=>a.find(x=>x.id===id);
+let sb=null,user=null,school=null,role='editor',data=null,currentPage='home',activeWeekId=null,viewMode='school',selectedTeacher='',activeAcademicYear=null,lastToast,dragJustDropped=false,scheduleGenerationActive=false;
+const blankData=()=>({schoolName:'中学校',classes:[{id:'c1',name:'1年1組',grade:1,special:false},{id:'c2',name:'2年1組',grade:2,special:false},{id:'c3',name:'3年1組',grade:3,special:false},{id:'sp1',name:'特別支援学級',grade:0,special:true}],teachers:[{id:'t1',name:'A先生'},{id:'t2',name:'B先生'},{id:'t3',name:'C先生'},{id:'t4',name:'D先生'}],subjects:[{id:'s1',name:'国語'},{id:'s2',name:'社会'},{id:'s3',name:'数学'},{id:'s4',name:'理科'},{id:'s5',name:'音楽'},{id:'s6',name:'美術'},{id:'s7',name:'保健体育'},{id:'s8',name:'技術'},{id:'s13',name:'家庭'},{id:'s9',name:'英語'},{id:'s10',name:'道徳'},{id:'s11',name:'学活'},{id:'s12',name:'総合'}],assignments:[],subjectRules:[],linkRules:[],conditionalBlockRules:[],rules:[{id:'r1',name:'同じ教科を同じ日に重ねない',type:'noSameSubjectSameDay',priority:'soft',enabled:true},{id:'r2',name:'教科を週内に分散する',type:'spread',priority:'soft',enabled:true}],weeks:[],members:[]});
+function demoData(){let d=blankData();const T=['t1','t2','t3','t4'];let subs=['s1','s2','s3','s4','s5','s6','s7','s8','s13','s9','s10','s11','s12'];d.assignments=[];d.classes.forEach((c,ci)=>{let hours=[4,3,4,3,1,1,3,1,1,4,1,1,2];subs.forEach((s,i)=>d.assignments.push({id:id(),classId:c.id,subjectId:s,teacherIds:[T[(i+ci)%4]],weeklyHours:hours[i],jointClassId:null}));});d.assignments=d.assignments.filter(a=>a.weeklyHours>0);let start=monday(dateISO(new Date()));let w={id:id(),startDate:start,periods:[6,6,6,6,6],absences:[],overrides:[],fixed:[],requestsText:'',slots:[],history:[]};d.weeks.push(w);return d}
+function migrateTechnicalHome(d){
+ if(!d||!Array.isArray(d.subjects))return false;
+ const legacy=d.subjects.find(x=>['技術・家庭','技術家庭','技術／家庭'].includes(x.name));
+ if(!legacy)return false;
+ const legacyId=legacy.id;
+ let tech=d.subjects.find(x=>x.name==='技術'&&x.id!==legacyId);
+ if(!tech){legacy.name='技術';tech=legacy;}
+ let home=d.subjects.find(x=>x.name==='家庭');
+ if(!home){let homeId='s13';if(d.subjects.some(x=>x.id===homeId))homeId=id();home={id:homeId,name:'家庭'};d.subjects.push(home);}
+ const sameTeachers=(a,b)=>JSON.stringify(a||[])===JSON.stringify(b||[]);
+ const mergeOrAddHome=(source,hours)=>{
+  if(hours<=0)return;
+  const existing=(d.assignments||[]).find(x=>x.classId===source.classId&&x.subjectId===home.id&&x.jointClassId===(source.jointClassId||null)&&sameTeachers(x.teacherIds,source.teacherIds));
+  if(existing)existing.weeklyHours=(Number(existing.weeklyHours)||0)+hours;
+  else d.assignments.push({...source,id:id(),subjectId:home.id,weeklyHours:hours,teacherIds:[...(source.teacherIds||[])]});
+ };
+ for(const a of (d.assignments||[]).filter(x=>x.subjectId===legacyId)){
+  const total=Math.max(0,Number(a.weeklyHours)||0),techHours=Math.ceil(total/2),homeHours=Math.floor(total/2);
+  a.subjectId=tech.id;a.weeklyHours=techHours;mergeOrAddHome(a,homeHours);
+ }
+ for(const r of (d.subjectRules||[]))if(r.subjectId===legacyId)r.subjectId=tech.id;for(const r of (d.linkRules||[]))if((r.sourceSubjectIds||[]).includes(legacyId))r.sourceSubjectIds=r.sourceSubjectIds.map(x=>x===legacyId?tech.id:x);
+ for(const w of (d.weeks||[])){
+  w.overrides=w.overrides||[];w.fixed=w.fixed||[];w.slots=w.slots||[];w.history=w.history||[];
+  const oldOverrides=w.overrides.filter(x=>x.subjectId===legacyId);
+  for(const ov of oldOverrides){
+   const total=Math.max(0,Number(ov.hours)||0),techHours=Math.ceil(total/2),homeHours=Math.floor(total/2);
+   ov.subjectId=tech.id;ov.hours=techHours;
+   if(homeHours>0){const existing=w.overrides.find(x=>x!==ov&&x.classId===ov.classId&&x.subjectId===home.id);if(existing)existing.hours=(Number(existing.hours)||0)+homeHours;else w.overrides.push({...ov,id:id(),subjectId:home.id,hours:homeHours});}
+  }
+  for(const f of w.fixed)if(f.subjectId===legacyId)f.subjectId=tech.id;
+  for(const slot of w.slots)if(slot.subjectId===legacyId)slot.subjectId=tech.id;
+  w.history.unshift({at:new Date().toISOString(),msg:'教科「技術・家庭」を「技術」「家庭」に分割。分割前の実施記録は「技術」に引き継いでいます。'});
+  w.history=w.history.slice(0,100);
+ }
+ if(tech.id!==legacyId)d.subjects=d.subjects.filter(x=>x.id!==legacyId);
+ return true;
+}
+
+function curWeek(){return data.weeks.find(w=>w.id===activeWeekId)||data.weeks[0]}
+function ensureWeek(){if(!data.weeks.length){let s=monday(dateISO(new Date()));data.weeks.push({id:id(),startDate:s,periods:[6,6,6,6,6],absences:[],overrides:[],fixed:[],requestsText:'',slots:[],history:[]})}for(const w of data.weeks){w.periods=Array.isArray(w.periods)&&w.periods.length===5?w.periods:[6,6,6,6,6];w.absences=Array.isArray(w.absences)?w.absences:[];w.overrides=Array.isArray(w.overrides)?w.overrides:[];w.fixed=Array.isArray(w.fixed)?w.fixed:[];w.slots=Array.isArray(w.slots)?w.slots:[];w.history=Array.isArray(w.history)?w.history:[]}if(!activeWeekId||!data.weeks.some(w=>w.id===activeWeekId))activeWeekId=data.weeks[data.weeks.length-1].id}
+function weekDates(w){return w.periods.map((_,i)=>{let x=new Date(w.startDate+'T12:00:00');x.setDate(x.getDate()+i);return dateISO(x)})}
+function cls(id){return uidOf(data.classes,id)?.name||'未設定学級'}function subj(id){return uidOf(data.subjects,id)?.name||'未設定教科'}function teacherNames(ids){return (ids||[]).map(x=>uidOf(data.teachers,x)?.name||'未設定').join('・')}
+function log(w,msg){w.history=w.history||[];w.history.unshift({at:new Date().toISOString(),msg});w.history=w.history.slice(0,100)}
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.remove('hidden');clearTimeout(lastToast);lastToast=setTimeout(()=>t.classList.add('hidden'),3200)}
+function setMsg(m){$('#loginMsg').textContent=m}
+function showApp(){normalizeDataShape();ensureWeek();$('#loginView').classList.add('hidden');$('#appView').classList.remove('hidden');$('#logoutBtn').classList.toggle('hidden',!user);$('#userLabel').textContent=user?.email||'デモ利用';$('#modePill').textContent=user?'クラウド共有':'デモモード';$('#usersNav').classList.toggle('hidden',role!=='editor');render()}
+function showLogin(){ $('#loginView').classList.remove('hidden');$('#appView').classList.add('hidden');$('#logoutBtn').classList.add('hidden') }
+function saveLocal(){localStorage.setItem('sf_demo_data',JSON.stringify(data))}
+async function save(){if(user&&school&&sb){const {error}=await sb.from('schools').update({data:data,updated_at:new Date().toISOString()}).eq('id',school.id);if(error){toast('クラウド保存エラー：'+error.message);return false}}else saveLocal();return true}
+async function cloudLoad(){const {data:mem,error}=await sb.from('school_members').select('school_id,role,schools(id,name,data)').single();if(error||!mem){school=null;role='editor';return false}school=mem.schools;role=mem.role;data=school.data||blankData();data.subjectRules=data.subjectRules||[];data.rules=data.rules||[];data.classes=data.classes||[];data.teachers=data.teachers||[];data.subjects=data.subjects||[];data.assignments=data.assignments||[];data.weeks=data.weeks||[];const migrated=migrateTechnicalHome(data);activeWeekId=null;ensureWeek();if(migrated)await save();return true}
+async function connect(){const url=$('#sbUrl').value.trim(),key=$('#sbKey').value.trim();if(!url||!key)throw new Error('Supabase URLとキーを入力してください');localStorage.setItem('sf_url',url);localStorage.setItem('sf_key',key);sb=window.supabase.createClient(url,key);}
+async function auth(action){try{await connect();const email=$('#email').value.trim(),password=$('#password').value;if(!email||!password)throw new Error('メールアドレスとパスワードを入力してください');setMsg('認証しています…');let r;if(action==='signup')r=await sb.auth.signUp({email,password});else r=await sb.auth.signInWithPassword({email,password});if(r.error)throw r.error;user=r.data.user;if(!user)throw new Error('ユーザー情報を取得できませんでした');if(action==='signup'&&!r.data.session){setMsg('確認メールを送信しました。メール内のリンクで確認後、ログインしてください。');return}const loaded=await cloudLoad();if(!loaded){$('#loginView').classList.add('hidden');openCreateSchool()}else showApp();}catch(e){setMsg(e.message||String(e))}}
+function openCreateSchool(){$('#modalRoot').innerHTML=`<div class="overlay"><div class="modal"><h2>学校ワークスペース</h2><p class="muted">最初の編集担当者は学校を作成します。閲覧ユーザーとして参加する場合は、編集担当者にこのアカウントのメールアドレスを伝え、追加後に再ログインしてください。</p><div class="field"><label>学校名（最初の編集担当者のみ）</label><input id="newSchoolName" value="中学校"></div><div class="modalfoot"><button class="btn" id="waitInvite">招待を待つ</button><button class="btn primary" id="createSchoolBtn">学校を作成</button></div></div></div>`;$('#waitInvite').onclick=()=>{ $('#modalRoot').innerHTML=''; showLogin(); setMsg('このアカウントはまだ学校に追加されていません。編集担当者にメールアドレスを伝え、追加後にログインしてください。')};$('#createSchoolBtn').onclick=async()=>{try{const {data:r,error}=await sb.rpc('create_school',{p_name:$('#newSchoolName').value||'中学校'});if(error)throw error;school={id:r,name:$('#newSchoolName').value||'中学校'};role='editor';data=blankData();data.schoolName=school.name;await save();$('#modalRoot').innerHTML='';showApp()}catch(e){toast('学校作成エラー：'+e.message)}}}
+function nav(page){
+ const allowed=['home','master','weekly','schedule','actual','users'];
+ if(!allowed.includes(page))return;
+ currentPage=page;
+ render();
+}
+function normalizeDataShape(){
+ if(!data)return;
+ data.classes=Array.isArray(data.classes)?data.classes:[];
+ data.teachers=Array.isArray(data.teachers)?data.teachers:[];
+ data.subjects=Array.isArray(data.subjects)?data.subjects:[];
+ data.assignments=Array.isArray(data.assignments)?data.assignments:[];
+ data.subjectRules=Array.isArray(data.subjectRules)?data.subjectRules:[];
+ data.linkRules=Array.isArray(data.linkRules)?data.linkRules:[];
+ data.conditionalBlockRules=Array.isArray(data.conditionalBlockRules)?data.conditionalBlockRules:[];
+ data.rules=Array.isArray(data.rules)?data.rules:[];
+ data.weeks=Array.isArray(data.weeks)?data.weeks:[];
+ for(const w of data.weeks){
+  w.periods=Array.isArray(w.periods)&&w.periods.length===5?w.periods.map(v=>Math.max(0,Math.min(6,Number(v)||0))):[6,6,6,6,6];
+  w.absences=Array.isArray(w.absences)?w.absences:[];
+  w.overrides=Array.isArray(w.overrides)?w.overrides:[];
+  w.fixed=Array.isArray(w.fixed)?w.fixed:[];
+  w.slots=Array.isArray(w.slots)?w.slots:[];
+  w.history=Array.isArray(w.history)?w.history:[];
+  w.requestsText=typeof w.requestsText==='string'?w.requestsText:'';
+ }
+}
+function render(){
+ if(!data)return;
+ normalizeDataShape();ensureWeek();
+ const pages={home:homePage,master:masterPage,weekly:weeklyPage,schedule:schedulePage,actual:actualPage,users:usersPage};
+ if(currentPage==='users'&&role!=='editor')currentPage='home';
+ $$('.nav').forEach(b=>b.classList.toggle('active',b.dataset.page===currentPage));
+ try{$('#page').innerHTML=(pages[currentPage]||homePage)();wirePage()}
+ catch(err){
+  console.error('SchoolFlow page render error:',err);
+  $('#page').innerHTML=`<section class="card"><h2>画面を表示できませんでした</h2><p class="muted">保存データの形式または画面処理に問題がある可能性があります。データを保護したまま、ダッシュボードに戻って再度お試しください。</p><p class="notice bad">${esc(err?.message||String(err))}</p><button class="btn primary" id="renderErrorHome">ダッシュボードに戻る</button></section>`;
+  const back=$('#renderErrorHome');if(back)back.onclick=()=>nav('home');
+  toast('画面表示でエラーが発生しました。画面内のメッセージを確認してください。');
+ }
+}
+function head(eyebrow,title,sub,actions=''){return `<div class="pagehead"><div><div class="eyebrow">${eyebrow}</div><h1>${title}</h1><p class="sub">${sub}</p></div><div class="actions">${actions}</div></div>`}
+function homePage(){let w=curWeek(),slots=w.slots||[],done=slots.filter(s=>s.status==='done').length,teach=data.teachers.length,abs=(w.absences||[]).length;return head('OVERVIEW','ダッシュボード',`${data.schoolName} · ${w.startDate} の週`,`<button class="btn primary" data-goto="weekly">今週の条件を設定</button><button class="btn" data-goto="schedule">時間割を確認</button>`)+`<div class="grid stats"><div class="stat"><span>登録学級</span><strong>${data.classes.length}</strong></div><div class="stat"><span>登録教員</span><strong>${teach}</strong></div><div class="stat"><span>今週の授業枠</span><strong>${slots.length}</strong></div><div class="stat"><span>実施済み授業</span><strong>${done}</strong></div></div><div class="grid" style="grid-template-columns:1.35fr 1fr"><section class="card"><div class="sectionrow"><h2>今週の時間割状況</h2><span class="tag">${w.startDate}</span></div>${slots.length?`<p class="muted">時間割が作成されています。実施後は「実施済み」を記録してください。</p><div class="inline"><span class="tag ok">実施済み ${done}</span><span class="tag">予定 ${slots.length-done}</span><span class="tag warn">勤務変更 ${abs}件</span></div><div style="margin-top:14px"><button class="btn primary" data-goto="schedule">時間割を開く</button></div>`:`<div class="empty">この週の時間割はまだ作成されていません。</div><button class="btn primary" data-goto="weekly">週の条件を設定する</button>`}</section><section class="card"><h2>利用状況・基本情報</h2><div class="ruleline"><span>通常学級</span><b>${data.classes.filter(c=>!c.special).length} 学級</b></div><div class="ruleline"><span>特別支援学級</span><b>${data.classes.filter(c=>c.special).length} 学級</b></div><div class="ruleline"><span>教科</span><b>${data.subjects.length} 教科</b></div><div class="ruleline"><span>時間割ルール</span><b>${data.rules.filter(r=>r.enabled).length} 件</b></div></section></div><section class="card"><h2>週ごとの保存履歴</h2>${data.weeks.length?`<div class="tablewrap"><table><thead><tr><th>週の開始日</th><th>授業コマ数</th><th>実施済み</th><th>最終履歴</th></tr></thead><tbody>${data.weeks.slice().sort((a,b)=>b.startDate.localeCompare(a.startDate)).map(x=>`<tr><td>${x.startDate}</td><td>${(x.slots||[]).length}</td><td>${(x.slots||[]).filter(s=>s.status==='done').length}</td><td>${esc(x.history?.[0]?.msg||'作成')}</td></tr>`).join('')}</tbody></table></div>`:`<div class="empty">まだ履歴はありません。</div>`}</section>`}
+function masterPage(){let read=role!=='editor';return head('MASTER SETTINGS','基本設定','学級・教員・教科・担当授業・配置ルールを登録します。',read?'<span class="tag">閲覧専用</span>':'')+ (read?'<div class="notice">閲覧専用アカウントでは設定を変更できません。</div>':'')+`${!read?`<section class="card"><h2>学級数の初期設定</h2><p class="muted">学年ごとの通常学級数と、特別支援学級数を一括設定します。既存の学級・担当授業がある場合は、削除対象に関連する設定も削除されます。</p><div class="formgrid"><div class="field"><label>1年の学級数</label><input id="countG1" type="number" min="0" max="10" value="${data.classes.filter(c=>c.grade===1&&!c.special).length}"></div><div class="field"><label>2年の学級数</label><input id="countG2" type="number" min="0" max="10" value="${data.classes.filter(c=>c.grade===2&&!c.special).length}"></div><div class="field"><label>3年の学級数</label><input id="countG3" type="number" min="0" max="10" value="${data.classes.filter(c=>c.grade===3&&!c.special).length}"></div><div class="field"><label>特別支援学級数</label><input id="countSp" type="number" min="0" max="10" value="${data.classes.filter(c=>c.special).length}"></div><div class="field" style="justify-content:end"><button class="btn primary" id="applyClassCounts">学級構成を一括設定</button></div></div></section>`:''}<section class="card"><div class="sectionrow"><h2>学級</h2><span class="tag">通常学級・特別支援学級</span></div><div class="tablewrap"><table><thead><tr><th>学級名</th><th>学年</th><th>区分</th><th></th></tr></thead><tbody>${data.classes.map(c=>`<tr><td>${esc(c.name)}</td><td>${c.grade?c.grade+'年':'—'}</td><td>${c.special?'特別支援':'通常'}</td><td>${!read?`<button class="smallbtn" data-del-class="${c.id}">削除</button>`:''}</td></tr>`).join('')}</tbody></table></div>${!read?`<h3>学級を追加</h3><div class="formgrid"><div class="field"><label>学級名</label><input id="clName" placeholder="例：2年2組"></div><div class="field"><label>学年</label><select id="clGrade"><option value="1">1年</option><option value="2">2年</option><option value="3">3年</option><option value="0">特別支援</option></select></div><div class="field"><label>区分</label><select id="clSpecial"><option value="false">通常学級</option><option value="true">特別支援学級</option></select></div><div class="field" style="justify-content:end"><button class="btn primary" id="addClass">学級を追加</button></div></div>`:''}</section>
+<section class="card"><div class="sectionrow"><h2>教員</h2><span class="tag">複数教科・複数担当に対応</span></div><div class="tablewrap"><table><thead><tr><th>教員名</th><th>担当授業数（設定）</th><th></th></tr></thead><tbody>${data.teachers.map(t=>`<tr><td>${esc(t.name)}</td><td>${data.assignments.filter(a=>a.teacherIds.includes(t.id)).length} 種類</td><td>${!read?`<button class="smallbtn" data-del-teacher="${t.id}">削除</button>`:''}</td></tr>`).join('')}</tbody></table></div>${!read?`<div class="formgrid" style="margin-top:12px"><div class="field"><label>教員名</label><input id="teacherName" placeholder="例：山田先生"></div><div class="field" style="justify-content:end"><button class="btn primary" id="addTeacher">教員を追加</button></div></div>`:''}</section>
+<section class="card"><div class="sectionrow"><h2>教科</h2><span class="tag">学校で使用する教科</span></div><div class="inline">${data.subjects.map(s=>`<span class="tag">${esc(s.name)} ${!read?`<button class="smallbtn" data-del-subject="${s.id}">×</button>`:''}</span>`).join(' ')}</div>${!read?`<div class="formgrid" style="margin-top:13px"><div class="field"><label>教科名</label><input id="subjectName" placeholder="例：技術"></div><div class="field" style="justify-content:end"><button class="btn primary" id="addSubject">教科を追加</button></div></div>`:''}</section>
+<section class="card"><div class="sectionrow"><h2>学級・教科・担当教員・週時数</h2><span class="muted">週時数は目安。1つの授業に複数教員を設定できます</span></div><div class="tablewrap"><table><thead><tr><th>学級</th><th>教科</th><th>担当教員</th><th>週時数（目安）</th><th>交流先</th><th></th></tr></thead><tbody>${data.assignments.map(a=>`<tr><td>${esc(cls(a.classId))}</td><td>${esc(subj(a.subjectId))}</td><td>${esc(teacherNames(a.teacherIds))}</td><td>${a.weeklyHours}</td><td>${a.jointClassId?esc(cls(a.jointClassId)):'—'}</td><td>${!read?`<button class="smallbtn" data-edit-assignment="${a.id}">編集</button><button class="smallbtn" data-del-assignment="${a.id}">削除</button>`:''}</td></tr>`).join('')}</tbody></table></div>${!read?`<h3>担当授業を追加</h3><div class="formgrid"><div class="field"><label>学級</label><select id="asClass">${data.classes.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></div><div class="field"><label>教科</label><select id="asSubject">${data.subjects.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select></div><div class="field"><label>担当教員（複数選択可）</label><select id="asTeachers" multiple size="3">${data.teachers.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('')}</select></div><div class="field"><label>週時数（目安）</label><input id="asHours" type="number" min="0" max="30" value="1"></div><div class="field"><label>交流授業の場合の交流先</label><select id="asJoint"><option value="">なし</option>${data.classes.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></div><div class="field" style="justify-content:end"><button class="btn primary" id="addAssignment">担当授業を登録</button></div></div><p class="muted">交流先を指定すると、特別支援学級と通常学級の同じコマに連動した授業を配置します。交流先の枠も同時に使用します。</p>`:''}</section>
+<section class="card"><div class="sectionrow"><h2>時間割の配置ルール</h2><span class="muted">「必須」は違反不可、「できれば守る」は優先して配置</span></div>${data.rules.map(r=>`<div class="ruleline"><span>${esc(r.name)}</span><span class="inline"><span class="tag ${(r.type==='fixed'||r.priority==='hard')?'bad':'warn'}">${(r.type==='fixed'||r.priority==='hard')?'必須':'できれば守る'}</span>${!read?`<select data-rule-priority="${r.id}"><option value="hard" ${r.priority==='hard'?'selected':''}>必須</option><option value="soft" ${r.priority==='soft'?'selected':''}>できれば守る</option></select><button class="smallbtn" data-toggle-rule="${r.id}">${r.enabled?'無効化':'有効化'}</button>`:''}</span></div>`).join('')}${!read?`<div class="formgrid" style="margin-top:12px"><div class="field"><label>追加するルール</label><select id="ruleType"><option value="noSameSubjectSameDay">同じ教科を同じ日に重ねない</option><option value="spread">教科を週内に分散する</option></select></div><div class="field"><label>優先度</label><select id="rulePriority"><option value="soft">できれば守る</option><option value="hard">必須</option></select></div><div class="field" style="justify-content:end"><button class="btn" id="addRule">ルールを追加</button></div></div>`:''}</section>
+<section class="card"><div class="sectionrow"><h2>教科別の配置ルール</h2><span class="muted">特定の学級・教科に固定配置や曜日の希望を設定</span></div>${(data.subjectRules||[]).length?`<div class="tablewrap"><table><thead><tr><th>対象学級</th><th>教科</th><th>ルール</th><th>指定</th><th>優先度</th><th></th></tr></thead><tbody>${data.subjectRules.map(r=>`<tr><td>${r.classId==='all'?'全学級':esc(cls(r.classId))}</td><td>${esc(subj(r.subjectId))}</td><td>${r.type==='fixed'?'週1回を固定配置':r.type==='preferDay'?'曜日を優先':'同じ日に重ねない'}</td><td>${r.type==='fixed'?DAYS[r.day]+'曜日 '+r.period+'時間目':r.type==='preferDay'?DAYS[r.day]+'曜日':''}</td><td><span class="tag ${(r.type==='fixed'||r.priority==='hard')?'bad':'warn'}">${(r.type==='fixed'||r.priority==='hard')?'必須':'できれば守る'}</span></td><td>${!read?`<button class="smallbtn" data-del-subrule="${r.id}">削除</button>`:''}</td></tr>`).join('')}</tbody></table></div>`:`<div class="empty">教科別の配置ルールは未登録です。</div>`}${!read?`<h3>教科別ルールを追加</h3><div class="formgrid"><div class="field"><label>対象学級</label><select id="srClass"><option value="all">全学級</option>${data.classes.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></div><div class="field"><label>教科</label><select id="srSubject">${data.subjects.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select></div><div class="field"><label>ルール</label><select id="srType"><option value="fixed">週1回を曜日・時限に固定</option><option value="preferDay">曜日を優先</option><option value="noSameDay">同じ日に重ねない</option></select></div><div class="field"><label>優先度</label><select id="srPriority"><option value="hard">必須</option><option value="soft" selected>できれば守る</option></select></div><div class="field" id="srDayWrap"><label>曜日</label><select id="srDay">${DAYS.map((d,i)=>`<option value="${i}">${d}曜日</option>`).join('')}</select></div><div class="field" id="srPeriodWrap"><label>時限（固定配置のみ）</label><select id="srPeriod">${[1,2,3,4,5,6].map(n=>`<option>${n}</option>`).join('')}</select></div><div class="field" style="justify-content:end"><button class="btn primary" id="addSubjectRule">教科ルールを追加</button></div></div><p class="muted">固定配置は、対象教科の週1回分を指定曜日・時限に必ず配置します。週時数が2時間以上の場合、残りの授業は他の曜日・時限に配置できます。複数の学級に同じ固定時限を設定すると、担当教員の重複などで作成できない場合があります。</p>`:''}</section>
+<section class="card"><div class="sectionrow"><h2>教科どうしの連動配置</h2><span class="tag">同じ時間に配置する条件</span></div><p class="muted">指定した元学級で選択教科の授業がある時間に限り、対象学級へ対象教科を配置します。対象教科の週時数は目安のまま、条件に合う時間の中から必要なコマ数を配置します。</p>${(data.linkRules||[]).length?`<div class="tablewrap"><table><thead><tr><th>元学級</th><th>元教科（複数選択）</th><th>対象学級</th><th>対象教科</th><th>条件</th><th></th></tr></thead><tbody>${data.linkRules.map(r=>`<tr><td>${esc(cls(r.sourceClassId))}</td><td>${(r.sourceSubjectIds||[]).map(x=>esc(subj(x))).join('・')}</td><td>${esc(cls(r.targetClassId))}</td><td>${esc(subj(r.targetSubjectId))}</td><td>元教科がある同時限のみ</td><td>${!read?`<button class="smallbtn" data-del-link-rule="${r.id}">削除</button>`:''}</td></tr>`).join('')}</tbody></table></div>`:`<div class="empty">連動配置条件はまだ登録されていません。</div>`}${!read?`<h3>連動配置条件を追加</h3><div class="formgrid"><div class="field"><label>元になる学級</label><select id="lrSourceClass">${data.classes.map(c=>`<option value="${c.id}" ${!c.special&&c.grade===1?'selected':''}>${esc(c.name)}</option>`).join('')}</select></div><div class="field"><label>元になる教科（複数選択可）</label><select id="lrSourceSubjects" multiple size="5">${data.subjects.map(x=>`<option value="${x.id}" ${['保健体育','家庭','美術','技術'].includes(x.name)?'selected':''}>${esc(x.name)}</option>`).join('')}</select><span class="muted">WindowsはCtrl、MacはCommandを押しながら複数選択</span></div><div class="field"><label>配置する学級</label><select id="lrTargetClass">${data.classes.map(c=>`<option value="${c.id}" ${c.special?'selected':''}>${esc(c.name)}</option>`).join('')}</select></div><div class="field"><label>配置する教科</label><select id="lrTargetSubject">${data.subjects.map(x=>`<option value="${x.id}" ${x.name==='自立活動'?'selected':''}>${esc(x.name)}</option>`).join('')}</select></div><div class="field" style="justify-content:end"><button class="btn primary" id="addLinkRule">連動条件を登録</button></div></div><p class="muted">設定例：1年1組の「保健体育・家庭・美術・技術」がある時間に限り、特別支援学級の「自立活動」を配置します。別途「担当授業」に自立活動の担当教員と週時数を登録してください。</p>`:''}</section>
+<section class="card"><div class="sectionrow"><h2>条件付き配置禁止ルール</h2><span class="tag">複数条件が同時に成立した場合の禁止</span></div>
+<p class="muted">指定した2つの学年でそれぞれ選択教科の授業が同じ曜日・時限に入った場合、特別支援学級の授業を配置しません。既存の連動配置ルールよりも優先して扱います。</p>
+${(data.conditionalBlockRules||[]).length?`<div class="tablewrap"><table><thead><tr><th>条件①</th><th>条件②</th><th>禁止する対象</th><th>状態</th><th></th></tr></thead><tbody>${data.conditionalBlockRules.map(r=>`<tr><td>${r.sourceAGrade}年：${(r.sourceASubjectIds||[]).map(x=>esc(subj(x))).join('・')}</td><td>${r.sourceBGrade}年：${(r.sourceBSubjectIds||[]).map(x=>esc(subj(x))).join('・')}</td><td>特別支援学級すべて</td><td><span class="tag ${r.enabled===false?'warn':'ok'}">${r.enabled===false?'無効':'有効'}</span></td><td>${!read?`<button class="smallbtn" data-toggle-conditional-block="${r.id}">${r.enabled===false?'有効化':'無効化'}</button><button class="smallbtn" data-del-conditional-block="${r.id}">削除</button>`:''}</td></tr>`).join('')}</tbody></table></div>`:`<div class="empty">条件付き配置禁止ルールはまだ登録されていません。</div>`}
+${!read?`<h3>条件付き配置禁止ルールを追加</h3><div class="formgrid"><div class="field"><label>条件①の学年</label><select id="cbGradeA">${[1,2,3].map(g=>`<option value="${g}" ${g===1?'selected':''}>${g}年生</option>`).join('')}</select></div><div class="field"><label>条件①の教科（複数選択可）</label><select id="cbSubjectsA" multiple size="5">${data.subjects.map(x=>`<option value="${x.id}" ${['音楽','美術','技術','家庭','総合'].includes(x.name)?'selected':''}>${esc(x.name)}</option>`).join('')}</select><span class="muted">この学年のいずれかの学級で選択教科がある時間</span></div><div class="field"><label>条件②の学年</label><select id="cbGradeB">${[1,2,3].map(g=>`<option value="${g}" ${g===2?'selected':''}>${g}年生</option>`).join('')}</select></div><div class="field"><label>条件②の教科（複数選択可）</label><select id="cbSubjectsB" multiple size="5">${data.subjects.map(x=>`<option value="${x.id}" ${['音楽','美術','保健体育','総合'].includes(x.name)?'selected':''}>${esc(x.name)}</option>`).join('')}</select><span class="muted">この学年のいずれかの学級で選択教科がある時間</span></div><div class="field full"><div class="notice warn">条件①と条件②の両方が同じ曜日・同じ時限に成立した場合、特別支援学級のすべての授業を配置禁止にします。片方だけの場合は、特別支援学級の授業を配置できます。</div></div><div class="field" style="justify-content:end"><button class="btn primary" id="addConditionalBlock">配置禁止ルールを登録</button></div></div>`:''}
+</section>`}
+function weeklyPage(){let w=curWeek(),read=role!=='editor';return head('WEEKLY INPUT','週の条件設定','週ごとの授業日数・教員の動向・授業の指定を入力します。週時数は自動配置の目安です。',`${read?'':`<button class="btn" id="newWeek">新しい週を作成</button>`}<button class="btn primary" data-goto="schedule">時間割へ</button>`)+`<section class="card"><div class="formgrid"><div class="field span2"><label>対象週（月曜日）</label><input type="date" id="weekStart" value="${w.startDate}" ${read?'disabled':''}></div><div class="field span2"><label>保存済みの週</label><select id="weekSelect">${data.weeks.slice().sort((a,b)=>b.startDate.localeCompare(a.startDate)).map(x=>`<option value="${x.id}" ${x.id===w.id?'selected':''}>${x.startDate} の週</option>`).join('')}</select></div></div><h3>曜日ごとの授業時数</h3><div class="weekgrid">${DAYS.map((d,i)=>`<div class="daybox"><strong>${d}曜日</strong><select data-period="${i}" ${read?'disabled':''}>${[0,4,5,6].map(n=>`<option value="${n}" ${w.periods[i]===n?'selected':''}>${n===0?'休業日':n+'時間'}</option>`).join('')}</select></div>`).join('')}</div><p class="muted">朝学習・給食・清掃は時間割の対象外です。学活は通常の教科と同じ授業枠として登録します。</p></section>
+<section class="card"><div class="sectionrow"><h2>教員の動向</h2><span class="muted">年休・出張・研修・病休のみ</span></div>${(w.absences||[]).length?`<div class="tablewrap"><table><thead><tr><th>教員</th><th>日付</th><th>区分</th><th>時間</th><th></th></tr></thead><tbody>${w.absences.map(a=>`<tr><td>${esc(uidOf(data.teachers,a.teacherId)?.name||'')}</td><td>${a.date}</td><td>${esc(a.kind)}</td><td>${a.fromPeriod?`${a.fromPeriod}～${a.toPeriod}時間目`:'終日'}</td><td>${!read?`<button class="smallbtn" data-del-absence="${a.id}">削除</button>`:''}</td></tr>`).join('')}</tbody></table></div>`:`<div class="empty">教員の動向は登録されていません。</div>`}${!read?`<div class="formgrid" style="margin-top:12px"><div class="field"><label>教員</label><select id="absTeacher">${data.teachers.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('')}</select></div><div class="field"><label>日付</label><select id="absDate">${weekDates(w).flatMap((d,i)=>w.periods[i]?[`<option value="${d}">${DAYS[i]} ${fmtDate(d)}</option>`]:[]).join('')}</select></div><div class="field"><label>区分</label><select id="absKind">${['年休','出張','研修','病休'].map(x=>`<option>${x}</option>`).join('')}</select></div><div class="field"><label>時間帯（空欄なら終日）</label><div class="inline"><select id="absFrom"><option value="">終日</option>${[1,2,3,4,5,6].map(n=>`<option>${n}</option>`).join('')}</select><span>～</span><select id="absTo"><option value="">—</option>${[1,2,3,4,5,6].map(n=>`<option>${n}</option>`).join('')}</select></div></div><div class="field"><button class="btn primary" id="addAbsence">動向を登録</button></div></div>`:''}</section>
+<section class="card"><div class="sectionrow"><h2>今週の授業指定</h2><span class="muted">学級・教科・時数または曜日・時限を指定</span></div>${(w.overrides||[]).length?`<div class="tablewrap"><table><thead><tr><th>学級</th><th>教科</th><th>今週の時数（目安）</th><th></th></tr></thead><tbody>${w.overrides.map(o=>`<tr><td>${esc(cls(o.classId))}</td><td>${esc(subj(o.subjectId))}</td><td>${o.hours}</td><td>${!read?`<button class="smallbtn" data-del-override="${o.id}">削除</button>`:''}</td></tr>`).join('')}</tbody></table></div>`:''}${(w.fixed||[]).length?`<h3>曜日・時限の固定指定</h3><div class="tablewrap"><table><thead><tr><th>学級</th><th>教科</th><th>曜日</th><th>時限</th><th></th></tr></thead><tbody>${w.fixed.map(f=>`<tr><td>${esc(cls(f.classId))}</td><td>${esc(subj(f.subjectId))}</td><td>${DAYS[f.day]}曜日</td><td>${f.period}時間目</td><td>${!read?`<button class="smallbtn" data-del-fixed="${f.id}">削除</button>`:''}</td></tr>`).join('')}</tbody></table></div>`:''}${!read?`<div class="formgrid" style="margin-top:12px"><div class="field"><label>学級</label><select id="reqClass">${data.classes.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></div><div class="field"><label>教科</label><select id="reqSubject">${data.subjects.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select></div><div class="field"><label>指定方法</label><select id="reqType"><option value="hours">今週の時数</option><option value="fixed">週1回を曜日・時限に固定</option></select></div><div class="field" id="reqHoursWrap"><label>時間数（目安）</label><input type="number" id="reqHours" min="0" max="30" value="1"></div><div class="field hidden" id="reqDayWrap"><label>曜日</label><select id="reqDay">${DAYS.map((d,i)=>`<option value="${i}">${d}曜日</option>`).join('')}</select></div><div class="field hidden" id="reqPeriodWrap"><label>時限</label><select id="reqPeriod">${[1,2,3,4,5,6].map(n=>`<option>${n}</option>`).join('')}</select></div><div class="field" style="justify-content:end"><button class="btn primary" id="addRequest">指定を追加</button></div></div>`:''}</section>
+<section class="card"><h2>文章での要望入力</h2><p class="muted">例：「中3 数学 5時間」「中1 道徳 水曜日の1時間目」。認識できた条件は上の指定に追加します。複雑な文章は要望メモとして保存し、未対応のものは自動配置条件に反映されません。</p><div class="field"><label>週ごとの要望</label><textarea id="requestText" ${read?'disabled':''} placeholder="例：中3の数学を5時間入れる。中1の道徳は水曜日の1時間目。">${esc(w.requestsText||'')}</textarea></div>${!read?`<div class="inline" style="margin-top:8px"><button class="btn" id="parseText">文章から指定を読み取る</button><button class="btn" id="saveText">要望メモを保存</button></div><div id="parseResult" class="muted" style="margin-top:8px"></div>`:''}</section>
+<section class="card"><div class="sectionrow"><h2>週の作成履歴</h2><span class="tag">${(w.history||[]).length} 件</span></div>${(w.history||[]).length?`<div class="tablewrap"><table><thead><tr><th>日時</th><th>操作</th></tr></thead><tbody>${w.history.map(h=>`<tr><td>${new Date(h.at).toLocaleString('ja-JP')}</td><td>${esc(h.msg)}</td></tr>`).join('')}</tbody></table></div>`:`<div class="empty">まだ履歴はありません。</div>`}</section>`}
+function schedulePage(){let w=curWeek(),read=role!=='editor',classes=data.classes;let top=head('TIMETABLE','時間割・編集',`${w.startDate} の週 · 左端に学級名を固定表示します。授業コマはドラッグして同じ学級内で入れ替えできます。通常学級の空きコマを優先して埋めます。`,`<button class="btn" id="exportExcel">Excel出力</button><button class="btn" id="printPdf">PDF出力・印刷</button>${read?'':`<button class="btn primary" id="generate">${w.slots.length?'条件を反映して再作成':'時間割を自動作成'}</button>`}`);let toolbar=`<div class="card no-print"><div class="inline"><label class="checkline"><input type="radio" name="viewMode" value="school" ${viewMode==='school'?'checked':''}> 全校時間割</label><label class="checkline"><input type="radio" name="viewMode" value="teacher" ${viewMode==='teacher'?'checked':''}> 先生別時間割</label>${viewMode==='teacher'?`<select id="teacherViewSelect">${data.teachers.map(t=>`<option value="${t.id}" ${selectedTeacher===t.id?'selected':''}>${esc(t.name)}</option>`).join('')}</select>`:''}<span class="muted">授業セルをクリック：編集・実施状況の変更</span></div></div>`;return top+toolbar+`<section class="card"><div class="printtitle hidden"><h2>${esc(data.schoolName)}　${w.startDate} の週　時間割</h2></div>${(w.slots||[]).length?renderTimetable(w):`<div class="empty">まだ時間割がありません。週の条件と基本設定を確認して、自動作成してください。</div>`}</section><section class="card"><h2>自動チェック</h2>${checkMarkup(w)}</section><section class="card"><h2>作成履歴</h2>${(w.history||[]).slice(0,10).map(h=>`<div class="ruleline"><span>${esc(h.msg)}</span><span class="muted">${new Date(h.at).toLocaleString('ja-JP')}</span></div>`).join('')||'<div class="empty">履歴はありません。</div>'}</section>`}
+function renderTimetable(w){
+ let dates=weekDates(w),periods=Math.max(0,...(w.periods||[6,6,6,6,6])),classes=Array.isArray(data.classes)?data.classes:[];
+ if(viewMode==='teacher'){
+  let t=selectedTeacher||data.teachers[0]?.id;selectedTeacher=t;let rows='';
+  for(let p=1;p<=periods;p++){
+   rows+=`<tr><th>${p}時間目</th>${dates.map((d,i)=>{let s=w.slots.find(x=>x.date===d&&x.period===p&&(x.teacherIds||[]).includes(t));return `<td>${s?slotHTML(s,true,false):'<div class="slot empty">—</div>'}</td>`}).join('')}</tr>`;
+  }
+  return `<h3>${esc(uidOf(data.teachers,t)?.name||'先生')} の時間割</h3><div class="tablewrap"><table class="timetable"><thead><tr><th>時限</th>${dates.map((d,i)=>`<th>${DAYS[i]}曜日<br>${fmtDate(d)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`;
+ }
+ let headerDays=dates.map((d,i)=>`<th colspan="${periods}">${DAYS[i]}曜日<br>${fmtDate(d)}</th>`).join('');
+ let headerPeriods=dates.map(()=>Array.from({length:periods},(_,i)=>`<th>${i+1}</th>`).join('')).join('');
+ let rows=classes.map(c=>{
+  let cells=dates.map((d,dayIndex)=>Array.from({length:periods},(_,index)=>{
+   const period=index+1,rawCell=`${d}|${period}|${c.id}`;
+   if(period>Number(w.periods?.[dayIndex]||0))return `<td class="no-period">—</td>`;
+   const slot=w.slots.find(x=>x.date===d&&Number(x.period)===period&&x.classId===c.id);
+   return `<td data-drop-cell="${rawCell}">${slot?slotHTML(slot,false,true):`<div class="slot empty" data-add-slot="${rawCell}" data-cell="${rawCell}">＋</div>`}</td>`;
+  }).join('')).join('');
+  return `<tr><th class="sticky-class-col">${esc(c.name)}</th>${cells}</tr>`;
+ }).join('');
+ return `<div class="tablewrap" id="scheduleGrid"><table class="timetable class-timetable"><thead><tr><th class="sticky-class-col" rowspan="2">学級</th>${headerDays}</tr><tr>${headerPeriods}</tr></thead><tbody>${rows}</tbody></table></div><p class="drag-hint">授業コマをドラッグし、同じ学級の別の授業コマにドロップすると入れ替えます。固定指定・実施済み授業は移動できません。交流授業は対応する学級のコマも一緒に入れ替えます。</p>`;
+}
+function slotClassIds(record){return Array.isArray(record.classIds)?record.classIds:(record.classId?[record.classId]:[])}
+function slotSubjectId(record){return record.task?.subjectId||record.subjectId}
+function matchesGradeSubjectAt(record,grade,subjectIds,date,period){
+ if(record.date!==date||Number(record.period)!==Number(period)||!(subjectIds||[]).includes(slotSubjectId(record)))return false;
+ return slotClassIds(record).some(classId=>{const c=uidOf(data.classes,classId);return c&&!c.special&&Number(c.grade)===Number(grade)});
+}
+function conditionalRuleSatisfiedAt(rule,records,date,period){
+ const a=records.some(r=>matchesGradeSubjectAt(r,rule.sourceAGrade,rule.sourceASubjectIds,date,period));
+ const b=records.some(r=>matchesGradeSubjectAt(r,rule.sourceBGrade,rule.sourceBSubjectIds,date,period));
+ return a&&b;
+}
+function recordIncludesSpecial(record){return slotClassIds(record).some(classId=>uidOf(data.classes,classId)?.special)}
+function wouldViolateConditionalBlock(candidate,existingSlots){
+ const sameTime=(existingSlots||[]).filter(x=>x.date===candidate.date&&Number(x.period)===Number(candidate.period)&&x.id!==candidate.id);
+ const combined=[...sameTime,candidate];
+ for(const rule of (data.conditionalBlockRules||[]).filter(r=>r.enabled!==false)){
+  if(!conditionalRuleSatisfiedAt(rule,combined,candidate.date,candidate.period))continue;
+  if(recordIncludesSpecial(candidate)||sameTime.some(recordIncludesSpecial))return true;
+ }
+ return false;
+}
+function slotHTML(s,showClass=false,dragEnabled=false){let status=s.status==='done'?'done':s.status==='canceled'?'cancel':'';let draggable=!!(dragEnabled&&role==='editor'&&!s.fixed&&s.status==='planned');let dragAttrs=dragEnabled?`data-drag-slot="${s.id}" data-cell="${s.date}|${s.period}|${s.classId}" draggable="${draggable?'true':'false'}"`:'';return `<div class="slot ${status} ${draggable?'draggable':''}" data-edit-slot="${s.id}" ${dragAttrs}><b>${esc(subj(s.subjectId))}</b>${showClass?`<small>${esc(cls(s.classId))}</small>`:''}<small>${esc(teacherNames(s.teacherIds))}</small>${s.status==='done'?'<small>✓ 実施済み</small>':s.status==='canceled'?'<small>未実施</small>':''}</div>`}
+function checkIssues(w){
+ const issues=[],seenT=new Map(),seenC=new Map(),sameDaySeen=new Map(),dates=weekDates(w);
+ const hardNoSame=data.rules.some(r=>r.enabled&&['noSameSubjectSameDay','spread'].includes(r.type)&&r.priority==='hard');
+ const softNoSame=data.rules.some(r=>r.enabled&&['noSameSubjectSameDay','spread'].includes(r.type)&&r.priority==='soft');
+ for(const s of (w.slots||[])){
+  const key=s.date+'-'+s.period,ck=key+'-'+s.classId;
+  if(seenC.has(ck))issues.push(`学級重複：${cls(s.classId)} ${s.date} ${s.period}時間目`);
+  seenC.set(ck,s);
+  for(const t of s.teacherIds||[]){
+   const tk=key+'-'+t,prior=seenT.get(tk);
+   if(prior&&!(s.jointGroup&&prior.jointGroup===s.jointGroup))issues.push(`教員重複：${uidOf(data.teachers,t)?.name||t} ${s.date} ${s.period}時間目`);
+   if(!prior)seenT.set(tk,s);
+  }
+  const absent=(w.absences||[]).find(a=>a.teacherId&&(s.teacherIds||[]).includes(a.teacherId)&&a.date===s.date&&(!a.fromPeriod||(s.period>=a.fromPeriod&&s.period<=a.toPeriod)));
+  if(absent)issues.push(`勤務不可：${uidOf(data.teachers,absent.teacherId)?.name||'担当教員'} ${s.date} ${s.period}時間目`);
+
+  const links=(data.linkRules||[]).filter(r=>r.enabled!==false&&r.targetClassId===s.classId&&r.targetSubjectId===s.subjectId);
+  if(links.length&&!links.some(r=>(w.slots||[]).some(x=>x.date===s.date&&x.period===s.period&&x.classId===r.sourceClassId&&(r.sourceSubjectIds||[]).includes(x.subjectId))))
+   issues.push(`連動配置条件：${cls(s.classId)} ${subj(s.subjectId)} は、指定した元教科と同じ時間に配置してください（${s.date} ${s.period}時間目）`);
+
+  const day=dates.indexOf(s.date);
+  const prefs=(data.subjectRules||[]).filter(r=>r.type==='preferDay'&&r.subjectId===s.subjectId&&(r.classId==='all'||r.classId===s.classId));
+  for(const r of prefs){
+   if(day!==Number(r.day))issues.push(`${r.priority==='hard'?'必須':'希望'}の曜日指定：${cls(s.classId)} ${subj(s.subjectId)} は${DAYS[Number(r.day)]}曜日を指定されています`);
+  }
+  const sameKey=s.date+'|'+s.classId+'|'+s.subjectId;
+  if(sameDaySeen.has(sameKey)){
+   const hardRule=hardNoSame||(data.subjectRules||[]).some(r=>r.type==='noSameDay'&&r.priority==='hard'&&r.subjectId===s.subjectId&&(r.classId==='all'||r.classId===s.classId));
+   const softRule=softNoSame||(data.subjectRules||[]).some(r=>r.type==='noSameDay'&&r.priority==='soft'&&r.subjectId===s.subjectId&&(r.classId==='all'||r.classId===s.classId));
+   if(hardRule)issues.push(`必須ルール違反：${cls(s.classId)} ${subj(s.subjectId)} が同じ日に複数配置されています（${s.date}）`);
+   else if(softRule)issues.push(`配置希望：${cls(s.classId)} ${subj(s.subjectId)} が同じ日に複数配置されています（${s.date}）`);
+  }
+  sameDaySeen.set(sameKey,s);
+ }
+ // 条件付き配置禁止：1年・2年の指定教科が同じ時限にそろった場合、特別支援の授業を禁止。
+ for(const rule of (data.conditionalBlockRules||[]).filter(r=>r.enabled!==false)){
+  const checked=new Set();
+  for(const specialSlot of (w.slots||[]).filter(recordIncludesSpecial)){
+   const key=`${specialSlot.date}|${specialSlot.period}`;
+   if(checked.has(key))continue;checked.add(key);
+   const sameTime=(w.slots||[]).filter(x=>x.date===specialSlot.date&&Number(x.period)===Number(specialSlot.period));
+   if(conditionalRuleSatisfiedAt(rule,sameTime,specialSlot.date,specialSlot.period)){
+    const gradeA=Number(rule.sourceAGrade),gradeB=Number(rule.sourceBGrade);
+    issues.push(`条件付き配置禁止ルール違反：${gradeA}年生の指定教科と${gradeB}年生の指定教科が同じ時間にあるため、特別支援学級の授業は配置できません（${specialSlot.date} ${specialSlot.period}時間目）`);
+   }
+  }
+ }
+ // 固定指定は生成後にも照合し、時限外・未反映を見逃さない。
+ for(const r of (data.subjectRules||[]).filter(r=>r.type==='fixed')){
+  const matches=data.assignments.filter(a=>a.subjectId===r.subjectId&&(r.classId==='all'||r.classId===a.classId));
+  if(!matches.length)issues.push(`固定指定の担当授業未登録：${r.classId==='all'?'全学級':cls(r.classId)} ${subj(r.subjectId)} ${DAYS[Number(r.day)]||''}曜日 ${r.period}時間目`);
+ }
+ const expectedFixed=[...(w.fixed||[])];
+ for(const a of data.assignments){
+  for(const r of (data.subjectRules||[]).filter(r=>r.type==='fixed'&&r.subjectId===a.subjectId&&(r.classId==='all'||r.classId===a.classId)))
+   expectedFixed.push({classId:a.classId,subjectId:a.subjectId,day:r.day,period:r.period});
+ }
+ for(const f of expectedFixed){
+  const day=Number(f.day),period=Number(f.period),date=dates[day];
+  if(!date||period<1||period>Number(w.periods?.[day]||0)){
+   issues.push(`固定指定が授業枠外：${cls(f.classId)} ${subj(f.subjectId)} ${DAYS[day]||''}曜日 ${period}時間目`);
+  }else if(!(w.slots||[]).some(s=>s.classId===f.classId&&s.subjectId===f.subjectId&&s.date===date&&s.period===period)){
+   issues.push(`固定指定未反映：${cls(f.classId)} ${subj(f.subjectId)} ${DAYS[day]}曜日 ${period}時間目`);
+  }
+ }
+ // 週時数は目安のため、未達・超過のどちらも配置違反として扱わない。
+ return [...new Set(issues)];
+}
+function checkMarkup(w){
+ const issues=checkIssues(w),critical=issues.some(x=>x.includes('重複')||x.includes('勤務不可')||x.includes('必須')||x.includes('固定指定')||x.includes('連動配置条件')||x.includes('条件付き配置禁止'));
+ const summary=w.generationSummary;
+ let note='';
+ if(summary){
+  const unplaced=(summary.unplaced||[]).map(x=>{
+   const reasons=Object.entries(x.reasons||{}).map(([reason,count])=>`${esc(reason)}（${count}コマ）`).join('／');
+   return `・${esc(cls(x.classId))} ${esc(subj(x.subjectId))}：未配置 ${x.count} コマ${reasons?`<br><span class="muted">　理由：${reasons}</span>`:''}`;
+  }).join('<br>');
+  const cycles=(summary.linkCycles||[]).length?`<br><span class="tag bad">連動条件の循環</span> ${(summary.linkCycles||[]).map(esc).join('、')}`:'';
+  const fixedIssues=[...(summary.fixedUnplaced||[]).map(x=>`・${esc(cls(x.classId))} ${esc(subj(x.subjectId))}：${DAYS[x.day]||''}曜日${x.period}時間目を固定できません（${esc(x.reason)}）`),...(summary.orphanFixedRules||[]).map(x=>`・${esc(x.classId==='all'?'全学級':cls(x.classId))} ${esc(subj(x.subjectId))}：担当授業が登録されていないため固定できません`)].join('<br>');
+  const fixedLine=summary.fixedRequiredCount?`<br><b>固定指定</b>：${summary.fixedPlacedCount||0}/${summary.fixedRequiredCount} 件を反映${fixedIssues?`<br><span class="tag bad">固定指定未反映</span><br>${fixedIssues}`:''}`:(fixedIssues?`<br><span class="tag bad">固定指定未反映</span><br>${fixedIssues}`:'');
+  const emptyText=(summary.emptyGroups||[]).map(x=>`・${esc(cls(x.classId))}：空き ${x.count} コマ（${esc(x.reason)}）<span class="muted">［${(x.slots||[]).map(esc).join('、')}］</span>`).join('<br>');
+  const hasVacancyStats=summary.remainingEmpty!==undefined&&summary.availableCells!==undefined;
+  const failed=summary.status==='failed';
+  const resultLine=failed?`作成を中止しました（通常学級の未配置 ${summary.normalEmpty??0} コマ、固定未達 ${(summary.fixedUnplaced||[]).length+(summary.orphanFixedRules||[]).length} 件）`:hasVacancyStats?`目安授業 ${summary.placedCount}/${summary.targetCount} コマ、目安超過の追加配置 ${summary.extraPlacedCount||0} コマ、通常学級の空き ${summary.normalEmpty??summary.remainingEmpty} コマ、特別支援の空き ${summary.specialEmpty??0} コマ`:`配置 ${summary.placedCount}/${summary.targetCount} 授業`;
+  const failureLine=failed?`<br><b>今回の自動作成は未確定です。下の時間割は前回保存した内容で、今回の生成結果ではありません。</b><br>既存データは変更していません。<br>${(summary.failureReasons||[]).map(x=>'・'+esc(x)).join('<br>')}`:'';
+  const vacancyLine=hasVacancyStats?(summary.remainingEmpty?`<br><b>残った空きコマと理由</b><br>${emptyText}${(summary.normalEmpty||0)>0?'<br><span class="tag bad">通常学級に空きあり・設定確認が必要</span>':''}`:'<br>授業可能な空きコマはありません。'):('');
+  note=`<div class="notice ${failed?'bad':(hasVacancyStats&&summary.remainingEmpty?'warn':'')}"><b>自動作成結果</b>：${resultLine}。<br><span class="muted">固定指定を最優先で確保し、連動配置・必須条件を守りながら、週時数を超えても配置可能な授業を追加しています。再配置 ${summary.relocations||0} 回、探索 ${summary.attempts||0} パターン。</span>${failureLine}${fixedLine}<br>${summary.unplaced?.length?`<b>目安授業の未配置と理由</b><br>${unplaced}`:(failed?'':'週時数目安分の授業はすべて配置しました。')}${vacancyLine}${cycles}</div>`;
+ }
+ const check=issues.length?`<div class="notice ${critical?'bad':'warn'}">${issues.map(x=>'・'+esc(x)).join('<br>')}</div>`:`<div class="notice">${w.slots.length?'教員・学級の同時刻重複、勤務不可、固定指定、連動配置を確認しました。週時数との差や希望ルールは目安として表示します。':'時間割が作成されると、重複や配置条件を確認できます。'}</div>`;
+ return note+check;
+}
+function hoursFor(w,a){let o=(w.overrides||[]).find(x=>x.classId===a.classId&&x.subjectId===a.subjectId);return o?Number(o.hours):Number(a.weeklyHours)}
+function actualPage(){let w=curWeek(),grades=[1,2,3,0],defaultYear=activeAcademicYear??academicYear(dateISO(new Date())),years=[...new Set([defaultYear,...data.weeks.map(x=>academicYear(x.startDate))])].sort((a,b)=>b-a),yearWeeks=data.weeks.filter(x=>academicYear(x.startDate)===defaultYear);return head('LESSON RECORDS','実施時数・累計','授業実施後に「実施済み」を記録します。予定ではなく実績だけを集計します。',`<button class="btn" id="exportActual">実績をExcel出力</button>`)+`<section class="card"><div class="sectionrow"><h2>対象週の授業実績</h2><span class="tag">${w.startDate}</span></div>${w.slots.length?`<div class="tablewrap"><table><thead><tr><th>日付</th><th>時限</th><th>学級</th><th>教科</th><th>担当教員</th><th>実施状況</th></tr></thead><tbody>${w.slots.slice().sort((a,b)=>a.date.localeCompare(b.date)||a.period-b.period||a.classId.localeCompare(b.classId)).map(s=>`<tr><td>${fmtDate(s.date)}</td><td>${s.period}</td><td>${esc(cls(s.classId))}</td><td>${esc(subj(s.subjectId))}</td><td>${esc(teacherNames(s.teacherIds))}</td><td><select data-status="${s.id}" ${role==='editor'?'':'disabled'}><option value="planned" ${s.status==='planned'?'selected':''}>予定</option><option value="done" ${s.status==='done'?'selected':''}>実施済み</option><option value="canceled" ${s.status==='canceled'?'selected':''}>未実施・取消</option></select></td></tr>`).join('')}</tbody></table></div>`:`<div class="empty">時間割を作成すると、実施状況を記録できます。</div>`}</section><section class="card"><div class="sectionrow"><h2>年度累計（実施済み）</h2><span class="tag ok">${defaultYear}年度</span></div><div class="field" style="max-width:220px;margin-bottom:12px"><label>集計する年度（4月～翌3月）</label><select id="actualYear">${years.map(y=>`<option value="${y}" ${y===defaultYear?'selected':''}>${y}年度</option>`).join('')}</select></div><p class="muted">対象：選択年度内に作成した週の「実施済み」授業。学年ごとに集計します。特別支援学級は別区分です。</p>${grades.map(g=>{let cs=data.classes.filter(c=>c.grade===g);if(!cs.length)return '';return `<h3>${g===0?'特別支援学級':g+'年'}</h3><div class="tablewrap"><table><thead><tr><th>学級</th><th>教科</th><th>実施時数</th></tr></thead><tbody>${cs.map(c=>data.subjects.map(s=>{let n=yearWeeks.reduce((sum,x)=>sum+(x.slots||[]).filter(z=>z.classId===c.id&&z.subjectId===s.id&&z.status==='done').length,0);return `<tr><td>${esc(c.name)}</td><td>${esc(s.name)}</td><td>${n} 時間</td></tr>`}).join('')).join('')}</tbody></table></div>`}).join('')}</section>`}
+function usersPage(){return head('ACCESS CONTROL','利用者管理','編集担当者が教員アカウントを閲覧専用として追加します。')+`<section class="card"><div class="notice">追加する先生は、先にログイン画面からアカウント登録を済ませてください。そのメールアドレスをここで追加すると閲覧専用で時間割を確認できます。</div><div class="formgrid"><div class="field span2"><label>登録済みメールアドレス</label><input id="memberEmail" type="email" placeholder="teacher@school.jp"></div><div class="field" style="justify-content:end"><button class="btn primary" id="addMember">閲覧ユーザーを追加</button></div></div></section><section class="card"><h2>利用者の権限</h2><p class="muted">編集担当者：基本設定・週の条件設定・時間割編集・実績入力が可能。閲覧専用：時間割と集計の閲覧が可能。</p></section>`}
+function wirePage(){
+// master
+if($('#applyClassCounts'))$('#applyClassCounts').onclick=async()=>{let counts=[Number($('#countG1').value),Number($('#countG2').value),Number($('#countG3').value),Number($('#countSp').value)];if(counts.some(n=>!Number.isInteger(n)||n<0||n>10))return toast('学級数は0～10の整数で入力してください');let next=[],oldClasses=data.classes.slice();for(let g=1;g<=3;g++){let old=oldClasses.filter(c=>c.grade===g&&!c.special);for(let i=0;i<counts[g-1];i++){let prior=old[i];next.push({id:prior?.id||id(),name:prior?.name||`${g}年${i+1}組`,grade:g,special:false})}}{let old=oldClasses.filter(c=>c.special);for(let i=0;i<counts[3];i++){let prior=old[i];next.push({id:prior?.id||id(),name:prior?.name||(counts[3]===1?'特別支援学級':`特別支援${i+1}組`),grade:0,special:true})}}if(!confirm('学級構成を一括変更します。既存の担当授業・週指定・時間割の一部が削除されます。続けますか？'))return;let keep=new Set(next.map(c=>c.id));data.classes=next;data.assignments=data.assignments.filter(a=>keep.has(a.classId)&&(!a.jointClassId||keep.has(a.jointClassId)));data.subjectRules=(data.subjectRules||[]).filter(r=>r.classId==='all'||keep.has(r.classId));data.linkRules=(data.linkRules||[]).filter(r=>keep.has(r.sourceClassId)&&keep.has(r.targetClassId));for(let w of data.weeks){w.overrides=(w.overrides||[]).filter(x=>keep.has(x.classId));w.fixed=(w.fixed||[]).filter(x=>keep.has(x.classId));w.slots=(w.slots||[]).filter(x=>keep.has(x.classId));log(w,'学級構成の一括変更を反映')}await save();render()};if($('#addClass'))$('#addClass').onclick=async()=>{let name=$('#clName').value.trim();if(!name)return toast('学級名を入力してください');data.classes.push({id:id(),name,grade:Number($('#clGrade').value),special:$('#clSpecial').value==='true'});await save();render()};if($('#addTeacher'))$('#addTeacher').onclick=async()=>{let name=$('#teacherName').value.trim();if(!name)return;data.teachers.push({id:id(),name});await save();render()};if($('#addSubject'))$('#addSubject').onclick=async()=>{let name=$('#subjectName').value.trim();if(!name)return;data.subjects.push({id:id(),name});await save();render()};if($('#addAssignment'))$('#addAssignment').onclick=async()=>{let teacherIds=[...$('#asTeachers').selectedOptions].map(o=>o.value);if(!teacherIds.length)return toast('担当教員を1人以上選んでください');let joint=$('#asJoint').value||null;if(joint===$('#asClass').value)return toast('交流先に同じ学級は指定できません');data.assignments.push({id:id(),classId:$('#asClass').value,subjectId:$('#asSubject').value,teacherIds,weeklyHours:Number($('#asHours').value),jointClassId:joint});await save();render()};$$('[data-del-class]').forEach(b=>b.onclick=()=>removeItem('classes',b.dataset.delClass));$$('[data-del-teacher]').forEach(b=>b.onclick=()=>removeItem('teachers',b.dataset.delTeacher));$$('[data-del-subject]').forEach(b=>b.onclick=()=>removeItem('subjects',b.dataset.delSubject));$$('[data-del-assignment]').forEach(b=>b.onclick=()=>removeItem('assignments',b.dataset.delAssignment));$$('[data-edit-assignment]').forEach(b=>b.onclick=()=>editAssignment(b.dataset.editAssignment));$$('[data-rule-priority]').forEach(s=>s.onchange=async()=>{uidOf(data.rules,s.dataset.rulePriority).priority=s.value;await save();render()});$$('[data-toggle-rule]').forEach(b=>b.onclick=async()=>{let r=uidOf(data.rules,b.dataset.toggleRule);r.enabled=!r.enabled;await save();render()});$$('[data-del-subrule]').forEach(b=>b.onclick=async()=>{data.subjectRules=data.subjectRules.filter(x=>x.id!==b.dataset.delSubrule);await save();render()});if($('#srType'))$('#srType').onchange=()=>{if($('#srType').value==='fixed'){$('#srPriority').value='hard';$('#srPriority').disabled=true}else{$('#srPriority').disabled=false}};if($('#addSubjectRule'))$('#addSubjectRule').onclick=async()=>{let type=$('#srType').value,priority=$('#srPriority').value;let r={id:id(),classId:$('#srClass').value,subjectId:$('#srSubject').value,type,priority:type==='fixed'?'hard':priority,day:Number($('#srDay').value),period:Number($('#srPeriod').value)};if(type==='fixed'&&data.weeks.some(w=>w.periods?.[r.day]<r.period))return toast('いずれかの週で指定時限が授業時数を超える可能性があります');data.subjectRules.push(r);await save();render()};$$('[data-del-link-rule]').forEach(b=>b.onclick=async()=>{data.linkRules=(data.linkRules||[]).filter(x=>x.id!==b.dataset.delLinkRule);await save();render()});if($('#addLinkRule'))$('#addLinkRule').onclick=async()=>{let sourceClassId=$('#lrSourceClass').value,sourceSubjectIds=[...$('#lrSourceSubjects').selectedOptions].map(o=>o.value),targetClassId=$('#lrTargetClass').value,targetSubjectId=$('#lrTargetSubject').value;if(!sourceSubjectIds.length)return toast('元になる教科を1つ以上選択してください');if(sourceClassId===targetClassId)return toast('元学級と配置先の学級は別にしてください');if(!data.assignments.some(a=>a.classId===targetClassId&&a.subjectId===targetSubjectId))return toast('先に「担当授業」で、配置先の学級・教科・担当教員・週時数を登録してください');if(!data.assignments.some(a=>a.classId===sourceClassId&&sourceSubjectIds.includes(a.subjectId)))return toast('元になる学級に、選択した教科の担当授業が登録されていません');data.linkRules=data.linkRules||[];data.linkRules.push({id:id(),sourceClassId,sourceSubjectIds,targetClassId,targetSubjectId,enabled:true});await save();render()};$$('[data-toggle-conditional-block]').forEach(b=>b.onclick=async()=>{let r=uidOf(data.conditionalBlockRules,b.dataset.toggleConditionalBlock);if(!r)return;r.enabled=r.enabled===false;await save();render()});$$('[data-del-conditional-block]').forEach(b=>b.onclick=async()=>{if(!confirm('この条件付き配置禁止ルールを削除しますか？'))return;data.conditionalBlockRules=(data.conditionalBlockRules||[]).filter(x=>x.id!==b.dataset.delConditionalBlock);await save();render()});if($('#addConditionalBlock'))$('#addConditionalBlock').onclick=async()=>{let sourceAGrade=Number($('#cbGradeA').value),sourceBGrade=Number($('#cbGradeB').value),sourceASubjectIds=[...$('#cbSubjectsA').selectedOptions].map(o=>o.value),sourceBSubjectIds=[...$('#cbSubjectsB').selectedOptions].map(o=>o.value);if(!sourceASubjectIds.length||!sourceBSubjectIds.length)return toast('条件①・条件②の教科をそれぞれ1つ以上選択してください');if(sourceAGrade===sourceBGrade)return toast('条件①と条件②は異なる学年を選択してください');if(!data.classes.some(c=>!c.special&&c.grade===sourceAGrade)||!data.classes.some(c=>!c.special&&c.grade===sourceBGrade))return toast('選択した学年の通常学級が登録されていません');if(!data.classes.some(c=>c.special))return toast('特別支援学級が登録されていません');data.conditionalBlockRules=data.conditionalBlockRules||[];data.conditionalBlockRules.push({id:id(),sourceAGrade,sourceASubjectIds,sourceBGrade,sourceBSubjectIds,enabled:true});await save();render();toast('条件付き配置禁止ルールを登録しました')};if($('#addRule'))$('#addRule').onclick=async()=>{let type=$('#ruleType').value;let names={noSameSubjectSameDay:'同じ教科を同じ日に重ねない',spread:'教科を週内に分散する',morning:'主要教科を午前に配置する'};data.rules.push({id:id(),type,name:names[type],priority:$('#rulePriority').value,enabled:true});await save();render()};
+// weekly
+if($('#weekStart'))$('#weekStart').onchange=async()=>{let w=curWeek();w.startDate=monday($('#weekStart').value);await save();render()};if($('#weekSelect'))$('#weekSelect').onchange=()=>{activeWeekId=$('#weekSelect').value;render()};$$('[data-period]').forEach(s=>s.onchange=async()=>{curWeek().periods[Number(s.dataset.period)]=Number(s.value);await save();render()});if($('#newWeek'))$('#newWeek').onclick=async()=>{let last=curWeek(),start=last.startDate;let next=new Date(start+'T12:00:00');next.setDate(next.getDate()+7);let w={id:id(),startDate:dateISO(next),periods:[6,6,6,6,6],absences:[],overrides:[],fixed:[],requestsText:'',slots:[],history:[]};data.weeks.push(w);activeWeekId=w.id;log(w,'新しい週を作成');await save();render()};if($('#addAbsence'))$('#addAbsence').onclick=async()=>{let from=$('#absFrom').value,to=$('#absTo').value;if(from&&(!to||Number(to)<Number(from)))return toast('終了時限を正しく指定してください');curWeek().absences.push({id:id(),teacherId:$('#absTeacher').value,date:$('#absDate').value,kind:$('#absKind').value,fromPeriod:from?Number(from):null,toPeriod:to?Number(to):null});log(curWeek(),'教員の動向を登録');await save();render()};$$('[data-del-absence]').forEach(b=>b.onclick=()=>removeWeekItem('absences',b.dataset.delAbsence));if($('#reqType'))$('#reqType').onchange=()=>{let f=$('#reqType').value==='fixed';$('#reqHoursWrap').classList.toggle('hidden',f);$('#reqDayWrap').classList.toggle('hidden',!f);$('#reqPeriodWrap').classList.toggle('hidden',!f)};if($('#addRequest'))$('#addRequest').onclick=async()=>{let w=curWeek(),c=$('#reqClass').value,s=$('#reqSubject').value;if($('#reqType').value==='hours'){let old=w.overrides.find(x=>x.classId===c&&x.subjectId===s);if(old)old.hours=Number($('#reqHours').value);else w.overrides.push({id:id(),classId:c,subjectId:s,hours:Number($('#reqHours').value)})}else{let day=Number($('#reqDay').value),period=Number($('#reqPeriod').value);if(period>w.periods[day])return toast('その曜日の授業時数を超えています');w.fixed.push({id:id(),classId:c,subjectId:s,day,period})}log(w,'週ごとの授業指定を追加');await save();render()};$$('[data-del-override]').forEach(b=>b.onclick=()=>removeWeekItem('overrides',b.dataset.delOverride));$$('[data-del-fixed]').forEach(b=>b.onclick=()=>removeWeekItem('fixed',b.dataset.delFixed));if($('#saveText'))$('#saveText').onclick=async()=>{curWeek().requestsText=$('#requestText').value;log(curWeek(),'要望メモを保存');await save();toast('要望メモを保存しました')};if($('#parseText'))$('#parseText').onclick=async()=>parseNaturalText();
+// schedule
+if($('#generate'))$('#generate').onclick=generateSchedule;$$('input[name="viewMode"]').forEach(r=>r.onchange=()=>{viewMode=r.value;render()});if($('#teacherViewSelect'))$('#teacherViewSelect').onchange=()=>{selectedTeacher=$('#teacherViewSelect').value;render()};$$('[data-edit-slot]').forEach(b=>b.onclick=()=>{if(dragJustDropped){dragJustDropped=false;return}if(role==='editor')editSlot(b.dataset.editSlot)});if(role==='editor')$$('[data-add-slot]').forEach(b=>b.onclick=()=>openAddSlot(b.dataset.addSlot));
+const scheduleGrid=$('#scheduleGrid');if(scheduleGrid&&role==='editor'){
+ let currentDragId=null;
+ scheduleGrid.addEventListener('dragstart',ev=>{const node=ev.target.closest('[data-drag-slot]');if(!node)return;const slot=uidOf(curWeek().slots,node.dataset.dragSlot);if(!slot||slot.fixed||slot.status!=='planned'){ev.preventDefault();return}currentDragId=slot.id;ev.dataTransfer.effectAllowed='move';ev.dataTransfer.setData('text/plain',slot.id);node.classList.add('dragging')});
+ scheduleGrid.addEventListener('dragover',ev=>{const cell=ev.target.closest('[data-drop-cell]');if(!cell||!currentDragId)return;ev.preventDefault();ev.dataTransfer.dropEffect='move';cell.classList.add('drag-over')});
+ scheduleGrid.addEventListener('dragleave',ev=>{const cell=ev.target.closest('[data-drop-cell]');if(cell&&!cell.contains(ev.relatedTarget))cell.classList.remove('drag-over')});
+ scheduleGrid.addEventListener('drop',ev=>{const cell=ev.target.closest('[data-drop-cell]');if(!cell||!currentDragId)return;ev.preventDefault();ev.stopPropagation();scheduleGrid.querySelectorAll('.drag-over,.dragging').forEach(x=>x.classList.remove('drag-over','dragging'));const sid=currentDragId;currentDragId=null;dragJustDropped=true;moveOrSwapScheduleSlot(sid,cell.dataset.dropCell).finally(()=>setTimeout(()=>{dragJustDropped=false},250))});
+ scheduleGrid.addEventListener('dragend',()=>{currentDragId=null;scheduleGrid.querySelectorAll('.drag-over,.dragging').forEach(x=>x.classList.remove('drag-over','dragging'))});
+}
+if($('#exportExcel'))$('#exportExcel').onclick=exportSchedule;if($('#printPdf'))$('#printPdf').onclick=()=>window.print();
+// actual
+$$('[data-status]').forEach(s=>s.onchange=async()=>{let slot=uidOf(curWeek().slots,s.dataset.status);slot.status=s.value;log(curWeek(),`${fmtDate(slot.date)} ${slot.period}時間目 ${cls(slot.classId)} ${subj(slot.subjectId)}：${s.options[s.selectedIndex].text}`);await save();render()});if($('#exportActual'))$('#exportActual').onclick=exportActual;if($('#actualYear'))$('#actualYear').onchange=()=>{activeAcademicYear=Number($('#actualYear').value);render()};
+// members
+if($('#addMember'))$('#addMember').onclick=async()=>{try{let email=$('#memberEmail').value.trim();if(!email)throw new Error('メールアドレスを入力してください');let {error}=await sb.rpc('add_school_viewer',{p_school_id:school.id,p_email:email});if(error)throw error;toast('閲覧専用ユーザーを追加しました')}catch(e){toast('追加できませんでした：'+e.message)}};
+}
+async function removeItem(key,itemId){if(!confirm('削除しますか？'))return;data[key]=data[key].filter(x=>x.id!==itemId);if(key==='classes')data.linkRules=(data.linkRules||[]).filter(r=>r.sourceClassId!==itemId&&r.targetClassId!==itemId);if(key==='subjects'){data.linkRules=(data.linkRules||[]).map(r=>({...r,sourceSubjectIds:(r.sourceSubjectIds||[]).filter(x=>x!==itemId)})).filter(r=>r.targetSubjectId!==itemId&&r.sourceSubjectIds.length)}await save();render()}
+async function removeWeekItem(key,itemId){let w=curWeek();w[key]=w[key].filter(x=>x.id!==itemId);await save();render()}
+async function moveOrSwapScheduleSlot(slotId,targetRaw){
+ const w=curWeek(),source=uidOf(w.slots,slotId);if(!source)return;
+ const [targetDate,targetPeriodRaw,targetClassId]=targetRaw.split('|'),targetPeriod=Number(targetPeriodRaw);
+ if(source.classId!==targetClassId)return toast('入れ替えは同じ学級の行の中で行ってください。');
+ if(source.date===targetDate&&Number(source.period)===targetPeriod)return;
+ const sourceGroup=source.jointGroup?w.slots.filter(x=>x.jointGroup===source.jointGroup):[source];
+ if(sourceGroup.some(x=>x.fixed||x.status!=='planned'))return toast('固定指定または実施済みの授業は移動できません。');
+ const groupClassIds=sourceGroup.map(x=>x.classId).sort();
+ if(!groupClassIds.includes(targetClassId))return toast('交流授業は、参加している学級の行にドロップしてください。');
+ const targetRecords=groupClassIds.map(cid=>w.slots.find(x=>x.classId===cid&&x.date===targetDate&&Number(x.period)===targetPeriod));
+ if(targetRecords.some(x=>!x))return toast('空きコマへの移動ではなく、授業が入っているコマ同士を入れ替えてください。');
+ const targetGroup=targetRecords[0].jointGroup? w.slots.filter(x=>x.jointGroup===targetRecords[0].jointGroup):[targetRecords[0]];
+ const targetClassIds=targetGroup.map(x=>x.classId).sort();
+ if(JSON.stringify(groupClassIds)!==JSON.stringify(targetClassIds)||targetRecords.some(x=>!targetGroup.some(y=>y.id===x.id)))return toast('交流授業は、同じ参加学級構成の授業同士で入れ替えてください。');
+ if([...targetGroup,...sourceGroup].some(x=>x.fixed||x.status!=='planned'))return toast('固定指定または実施済みの授業を含むため、入れ替えできません。');
+ const sourceDate=source.date,sourcePeriod=Number(source.period);
+ const sourceIds=new Set(sourceGroup.map(x=>x.id)),targetIds=new Set(targetGroup.map(x=>x.id));
+ const trial=w.slots.map(x=>{
+  if(sourceIds.has(x.id))return {...x,date:targetDate,period:targetPeriod};
+  if(targetIds.has(x.id))return {...x,date:sourceDate,period:sourcePeriod};
+  return {...x};
+ });
+ const hardIssue=issue=>/教員重複|学級重複|勤務不可|連動配置条件|条件付き配置禁止ルール違反|必須ルール違反|必須の曜日指定|固定指定未反映|固定指定が授業枠外/.test(issue);
+ const before=checkIssues(w).filter(hardIssue),after=checkIssues({...w,slots:trial}).filter(hardIssue);
+ const remaining=new Map();for(const issue of before)remaining.set(issue,(remaining.get(issue)||0)+1);
+ const newIssues=[];for(const issue of after){const n=remaining.get(issue)||0;if(n)remaining.set(issue,n-1);else newIssues.push(issue)}
+ if(newIssues.length)return toast(`この入れ替えは配置ルールに反するため実行できません：${newIssues[0]}`);
+ w.slots=trial;log(w,`${cls(source.classId)} ${subj(source.subjectId)} と ${cls(targetRecords[0].classId)} ${subj(targetRecords[0].subjectId)} の時間を入れ替え`);await save();render();toast('授業コマを入れ替えました。');
+}
+function editAssignment(aid){let a=uidOf(data.assignments,aid);if(!a)return;$('#modalRoot').innerHTML=`<div class="overlay"><div class="modal"><h2>担当授業の編集</h2><div class="formgrid"><div class="field"><label>学級</label><select id="eClass">${data.classes.map(c=>`<option value="${c.id}" ${a.classId===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select></div><div class="field"><label>教科</label><select id="eSubject">${data.subjects.map(s=>`<option value="${s.id}" ${a.subjectId===s.id?'selected':''}>${esc(s.name)}</option>`).join('')}</select></div><div class="field"><label>担当教員（複数選択）</label><select id="eTeachers" multiple size="4">${data.teachers.map(t=>`<option value="${t.id}" ${a.teacherIds.includes(t.id)?'selected':''}>${esc(t.name)}</option>`).join('')}</select></div><div class="field"><label>週時数（目安）</label><input id="eHours" type="number" min="0" max="30" value="${a.weeklyHours}"></div><div class="field span2"><label>交流先</label><select id="eJoint"><option value="">なし</option>${data.classes.filter(c=>c.id!==a.classId).map(c=>`<option value="${c.id}" ${a.jointClassId===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select></div></div><div class="modalfoot"><button class="btn" id="cancelEdit">キャンセル</button><button class="btn primary" id="saveEdit">保存</button></div></div></div>`;$('#cancelEdit').onclick=()=>$('#modalRoot').innerHTML='';$('#saveEdit').onclick=async()=>{let ts=[...$('#eTeachers').selectedOptions].map(o=>o.value);if(!ts.length)return toast('担当教員を選んでください');a.classId=$('#eClass').value;a.subjectId=$('#eSubject').value;a.teacherIds=ts;a.weeklyHours=Number($('#eHours').value);a.jointClassId=$('#eJoint').value||null;$('#modalRoot').innerHTML='';await save();render()}}
+function openAddSlot(raw){let [date,period,classId]=raw.split('|');period=Number(period);$('#modalRoot').innerHTML=`<div class="overlay"><div class="modal"><h2>空きコマに授業を追加</h2><p class="muted">${fmtDate(date)} ${period}時間目 · ${esc(cls(classId))}</p><div class="formgrid"><div class="field span2"><label>教科</label><select id="aSubject">${data.subjects.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select></div><div class="field span2"><label>担当教員（複数選択）</label><select id="aTeachers" multiple size=4>${data.teachers.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('')}</select></div></div><div class="modalfoot"><button class="btn" id="cancelAddSlot">キャンセル</button><button class="btn primary" id="saveAddSlot">追加する</button></div></div></div>`;$('#cancelAddSlot').onclick=()=>$('#modalRoot').innerHTML='';$('#saveAddSlot').onclick=async()=>{let ts=[...$('#aTeachers').selectedOptions].map(o=>o.value);if(!ts.length)return toast('担当教員を1人以上選択してください');let w=curWeek();if(w.slots.some(x=>x.date===date&&x.period===period&&(x.classId===classId||(x.teacherIds||[]).some(t=>ts.includes(t)))))return toast('同じ時間に学級または教員が重複しています');if(w.absences.some(a=>ts.includes(a.teacherId)&&a.date===date&&(!a.fromPeriod||(period>=a.fromPeriod&&period<=a.toPeriod))))return toast('勤務不可の教員が選択されています');let candidate={id:id(),date,period,classId,subjectId:$('#aSubject').value,teacherIds:ts,status:'planned'};if(wouldViolateConditionalBlock(candidate,w.slots))return toast('条件付き配置禁止ルールに該当するため、この時間には特別支援の授業を配置できません');w.slots.push(candidate);log(w,'空きコマに授業を手動追加');$('#modalRoot').innerHTML='';await save();render()}}
+function editSlot(sid){let w=curWeek(),s=uidOf(w.slots,sid);if(!s)return;let oldClass=s.classId;$('#modalRoot').innerHTML=`<div class="overlay"><div class="modal"><h2>授業の編集</h2><p class="muted">${fmtDate(s.date)} ${s.period}時間目</p><div class="formgrid"><div class="field"><label>学級</label><select id="mClass">${data.classes.map(c=>`<option value="${c.id}" ${s.classId===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select></div><div class="field"><label>教科</label><select id="mSubject">${data.subjects.map(x=>`<option value="${x.id}" ${s.subjectId===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select></div><div class="field span2"><label>担当教員（複数選択）</label><select id="mTeachers" multiple size="4">${data.teachers.map(t=>`<option value="${t.id}" ${s.teacherIds.includes(t.id)?'selected':''}>${esc(t.name)}</option>`).join('')}</select></div><div class="field"><label>実施状況</label><select id="mStatus"><option value="planned" ${s.status==='planned'?'selected':''}>予定</option><option value="done" ${s.status==='done'?'selected':''}>実施済み</option><option value="canceled" ${s.status==='canceled'?'selected':''}>未実施・取消</option></select></div></div><div class="modalfoot"><button class="btn danger" id="deleteSlot">この授業を削除</button><button class="btn" id="cancelSlotEdit">キャンセル</button><button class="btn primary" id="saveSlotEdit">保存</button></div></div></div>`;$('#cancelSlotEdit').onclick=()=>$('#modalRoot').innerHTML='';$('#deleteSlot').onclick=async()=>{if(s.fixed)return toast('固定配置された授業は削除できません。先に基本設定の教科別配置ルールを変更してください。');if(confirm('この授業を削除しますか？')){w.slots=w.slots.filter(x=>x.id!==sid);log(w,'授業コマを削除');$('#modalRoot').innerHTML='';await save();render()}};$('#saveSlotEdit').onclick=async()=>{let ts=[...$('#mTeachers').selectedOptions].map(o=>o.value);if(!ts.length)return toast('担当教員を1人以上選択してください');let candidate={...s,classId:$('#mClass').value,subjectId:$('#mSubject').value,teacherIds:ts};if(s.fixed&&(candidate.classId!==s.classId||candidate.subjectId!==s.subjectId))return toast('固定配置された授業の学級・教科は変更できません。基本設定の固定ルールを変更してください。');if(wouldViolateConditionalBlock(candidate,w.slots))return toast('条件付き配置禁止ルールに該当するため、この時間には特別支援の授業を配置できません');s.classId=candidate.classId;s.subjectId=candidate.subjectId;s.teacherIds=ts;s.status=$('#mStatus').value;log(w,'時間割を手動修正');$('#modalRoot').innerHTML='';await save();render()}}
+function parseNaturalText(){let w=curWeek(),txt=$('#requestText').value.trim();w.requestsText=txt;let lines=txt.split(/[\n。]+/).map(x=>x.trim()).filter(Boolean),ok=[],ng=[];for(const line of lines){let grade=line.match(/中\s*([1-3])\s*年?/);let c=grade?data.classes.find(x=>x.grade===Number(grade[1])&&!x.special):null;let s=data.subjects.find(x=>line.includes(x.name));let fixed=line.match(/(月|火|水|木|金)曜(?:日)?(?:の)?\s*([1-6])\s*時間目/);let count=line.match(/([0-9０-９]+)\s*時間/);if(!c||!s){ng.push(line);continue}if(fixed){let day=DAYS.indexOf(fixed[1]),period=Number(fixed[2]);if(period>w.periods[day]){ng.push(line+'（その曜日の時数を超過）');continue}w.fixed.push({id:id(),classId:c.id,subjectId:s.id,day,period});ok.push(`${c.name} ${s.name}：${DAYS[day]}曜日${period}時間目`)}else if(count){let n=Number(count[1].replace(/[０-９]/g,x=>String.fromCharCode(x.charCodeAt(0)-0xFEE0)));let old=w.overrides.find(x=>x.classId===c.id&&x.subjectId===s.id);if(old)old.hours=n;else w.overrides.push({id:id(),classId:c.id,subjectId:s.id,hours:n});ok.push(`${c.name} ${s.name}：週${n}時間`)}else ng.push(line)}log(w,`文章要望を解析：${ok.length}件認識`);save().then(()=>{render();$('#parseResult').innerHTML=`<div class="notice">認識した条件：${ok.length}件<br>${ok.map(esc).join('<br>')}${ng.length?`<br><br>未認識（メモとして保存）：<br>${ng.map(esc).join('<br>')}`:''}</div>`})}
+async function generateSchedule(){
+ if(role!=='editor'||scheduleGenerationActive)return;
+ const button=$('#generate');
+ if(button?.disabled)return;
+ scheduleGenerationActive=true;
+ if(button){button.disabled=true;button.textContent='作成準備中…';}
+ toast('時間割を作成しています。固定時刻と通常学級の全コマを検証します。');
+ try{await generateScheduleCore();}
+ catch(error){console.error(error);toast('自動作成中にエラーが発生しました。既存の時間割は保護されています。設定を確認して再試行してください。');}
+ finally{scheduleGenerationActive=false;const current=$('#generate');if(current){current.disabled=false;const week=curWeek();current.textContent=week?.slots?.length?'条件を反映して再作成':'時間割を自動作成';}}
+}
+async function generateScheduleCore(){
+ const w=curWeek();
+ if(role!=='editor')return;
+ const dates=weekDates(w),tasks=[];
+ const enabledLinks=(data.linkRules||[]).filter(r=>r.enabled!==false);
+ const conditionalBlockRules=(data.conditionalBlockRules||[]).filter(r=>r.enabled!==false);
+ const fixedRules=(data.subjectRules||[]).filter(r=>r.type==='fixed');
+ const nodeKey=(classId,subjectId)=>`${classId}::${subjectId}`;
+ const fixedRequirementCountByKey=new Map();
+
+ // 週時数は目安として授業タスクを作る。固定指定は目安時数を超えても必ずタスク化する。
+ // 同じ曜日・時限の固定登録は1つの必須枠として重複を除く。
+ for(const a of data.assignments){
+  let target=Math.max(0,Math.round(Number(hoursFor(w,a))||0));
+  let partner=null;
+  if(!a.jointClassId){
+   const jointHours=data.assignments
+    .filter(b=>b.jointClassId===a.classId&&b.subjectId===a.subjectId)
+    .reduce((sum,b)=>sum+Math.max(0,Math.round(Number(hoursFor(w,b))||0)),0);
+   target=Math.max(0,target-jointHours);
+  }else{
+   partner=data.assignments.find(b=>b.classId===a.jointClassId&&b.subjectId===a.subjectId)||null;
+  }
+  const rawFixed=[
+   ...(w.fixed||[]).filter(f=>f.classId===a.classId&&f.subjectId===a.subjectId).map(f=>({day:Number(f.day),period:Number(f.period),origin:'週指定'})),
+   ...fixedRules.filter(r=>r.subjectId===a.subjectId&&(r.classId==='all'||r.classId===a.classId)).map(r=>({day:Number(r.day),period:Number(r.period),origin:'教科別ルール',ruleId:r.id}))
+  ];
+  const fixed=[...new Map(rawFixed.map(f=>[`${f.day}|${f.period}`,f])).values()];
+  if(fixed.length)fixedRequirementCountByKey.set(nodeKey(a.classId,a.subjectId),fixed.length);
+  const teacherIds=[...new Set(partner?[...(a.teacherIds||[]),...(partner.teacherIds||[])]:[...(a.teacherIds||[])])];
+  const count=Math.max(target,fixed.length);
+  for(let i=0;i<count;i++){
+   const task={
+    id:id(),classId:a.classId,subjectId:a.subjectId,teacherIds:teacherIds.slice(),
+    classIds:[a.classId,...(a.jointClassId?[a.jointClassId]:[])],
+    jointClassId:a.jointClassId||null,fixed:fixed[i]||null,fixedRequired:!!fixed[i],
+    order:data.subjects.findIndex(x=>x.id===a.subjectId)*1000+data.classes.findIndex(x=>x.id===a.classId)*100+i,
+    assignmentId:a.id
+   };
+   task.isLinkTarget=enabledLinks.some(r=>r.targetClassId===task.classId&&r.targetSubjectId===task.subjectId);
+   task.isLinkSource=enabledLinks.some(r=>r.sourceClassId&&task.classIds.includes(r.sourceClassId)&&(r.sourceSubjectIds||[]).includes(task.subjectId));
+   tasks.push(task);
+  }
+ }
+ if(!tasks.length&&!data.assignments.some(a=>(a.teacherIds||[]).length))return toast('基本設定で担当授業と担当教員を登録してください。週時数が0でも、担当教員が登録されていれば空きコマへの追加配置を試みます。');
+ const regularClassesForPreflight=data.classes.filter(c=>!c.special);
+ // 固定指定の時刻・勤務可否・相互重複を探索前に検査し、解決不能な入力で無駄な探索を行わない。
+ const fixedPreflightErrors=[];
+ const fixedPreflightTasks=tasks.filter(t=>t.fixed);
+ for(const t of fixedPreflightTasks){
+  const day=Number(t.fixed.day),period=Number(t.fixed.period),date=dates[day];
+  if(!date||!Number.isInteger(period)||period<1||period>Number(w.periods?.[day]||0)){
+   fixedPreflightErrors.push(`${cls(t.classId)} ${subj(t.subjectId)}：固定指定の${DAYS[day]||''}曜日${period}時間目は、この週の授業可能枠にありません`);continue;
+  }
+  if(!(t.teacherIds||[]).length)fixedPreflightErrors.push(`${cls(t.classId)} ${subj(t.subjectId)}：固定指定に担当教員が登録されていません`);
+  const absent=(w.absences||[]).find(a=>(t.teacherIds||[]).includes(a.teacherId)&&a.date===date&&(!a.fromPeriod||(period>=a.fromPeriod&&period<=a.toPeriod)));
+  if(absent)fixedPreflightErrors.push(`${cls(t.classId)} ${subj(t.subjectId)}：固定指定の${DAYS[day]}曜日${period}時間目に担当教員が勤務不可です`);
+ }
+ for(let i=0;i<fixedPreflightTasks.length;i++)for(let j=i+1;j<fixedPreflightTasks.length;j++){
+  const a=fixedPreflightTasks[i],b=fixedPreflightTasks[j];
+  if(Number(a.fixed.day)!==Number(b.fixed.day)||Number(a.fixed.period)!==Number(b.fixed.period))continue;
+  if(a.classIds.some(x=>b.classIds.includes(x)))fixedPreflightErrors.push(`${DAYS[Number(a.fixed.day)]}曜日${a.fixed.period}時間目：${cls(a.classId)}に複数の固定授業が指定されています`);
+  if((a.teacherIds||[]).some(x=>(b.teacherIds||[]).includes(x)))fixedPreflightErrors.push(`${DAYS[Number(a.fixed.day)]}曜日${a.fixed.period}時間目：固定授業の担当教員が重複しています（${teacherNames(a.teacherIds)}）`);
+ }
+ if(fixedPreflightErrors.length){
+  w.generationSummary={status:'failed',generatedAt:new Date().toISOString(),targetCount:tasks.length,placedCount:0,fixedRequiredCount:fixedPreflightTasks.length,fixedPlacedCount:0,fixedUnplaced:fixedPreflightTasks.map(t=>({classId:t.classId,subjectId:t.subjectId,day:Number(t.fixed.day),period:Number(t.fixed.period),reason:'固定指定の事前検査で競合または時刻不正を検出'})),orphanFixedRules:[],fixedRuleFailures:[],extraPlacedCount:0,remainingEmpty:0,normalEmpty:regularClassesForPreflight.length*dates.reduce((n,_,i)=>n+Number(w.periods?.[i]||0),0),specialEmpty:0,conditionalSpecialEmpty:0,availableCells:data.classes.length*dates.reduce((n,_,i)=>n+Number(w.periods?.[i]||0),0),unplaced:[],emptyGroups:[],attempts:0,relocations:0,searchNodes:0,failureReasons:[...new Set(fixedPreflightErrors)],strategy:'固定条件の事前検査で中止。既存時間割は維持'};
+  log(w,'時間割の自動作成を中止（固定配置の事前条件が競合）');await save();render();toast('固定配置の条件に矛盾があります。自動チェックで指定時刻・担当教員を確認してください。');return;
+ }
+ const hasRegularJoint=data.assignments.some(a=>a.jointClassId&&regularClassesForPreflight.some(c=>c.id===a.classId)&&regularClassesForPreflight.some(c=>c.id===a.jointClassId));
+ const regularTeacherPool=new Set(data.assignments.filter(a=>regularClassesForPreflight.some(c=>c.id===a.classId||c.id===a.jointClassId)).flatMap(a=>a.teacherIds||[]));
+ const classWithoutTeachers=regularClassesForPreflight.filter(c=>!data.assignments.some(a=>(a.classId===c.id||a.jointClassId===c.id)&&(a.teacherIds||[]).length));
+ if(!hasRegularJoint&&regularClassesForPreflight.length>0&&regularTeacherPool.size<regularClassesForPreflight.length){
+  const why=`通常学級は同じ時限に各学級1人以上の担当教員が必要ですが、通常学級に割り当てられている教員は${regularTeacherPool.size}人、通常学級は${regularClassesForPreflight.length}学級です。教員を追加するか、担当授業の教員設定を見直してください。`;
+  w.generationSummary={status:'failed',generatedAt:new Date().toISOString(),targetCount:tasks.length,placedCount:0,fixedRequiredCount:0,fixedPlacedCount:0,fixedUnplaced:[],orphanFixedRules:[],extraPlacedCount:0,remainingEmpty:0,normalEmpty:regularClassesForPreflight.length*dates.reduce((n,_,i)=>n+Number(w.periods?.[i]||0),0),specialEmpty:0,conditionalSpecialEmpty:0,availableCells:data.classes.length*dates.reduce((n,_,i)=>n+Number(w.periods?.[i]||0),0),unplaced:[],emptyGroups:[],attempts:0,relocations:0,searchNodes:0,failureReasons:[why,...classWithoutTeachers.map(c=>`${c.name}：担当教員が登録された担当授業がありません`)],strategy:'教員数の事前検査で作成を中止。既存時間割は維持'};
+  log(w,'時間割の自動作成を中止（通常学級に配置可能な教員数が不足）');await save();render();toast('通常学級をすべて埋めるには担当教員数が不足しています。自動チェックを確認してください。');return;
+ }
+
+ // 週時数を超えて空きコマを埋めるための追加配置候補。
+ // 既存の担当授業・教員・連動条件を再利用し、担当が未登録の教科は候補にしない。
+ const overflowTemplates=[];
+ for(const a of data.assignments){
+  let target=Math.max(0,Math.round(Number(hoursFor(w,a))||0));
+  let partner=null;
+  if(!a.jointClassId){
+   const jointHours=data.assignments
+    .filter(b=>b.jointClassId===a.classId&&b.subjectId===a.subjectId)
+    .reduce((sum,b)=>sum+Math.max(0,Math.round(Number(hoursFor(w,b))||0)),0);
+   target=Math.max(0,target-jointHours);
+  }else{
+   partner=data.assignments.find(b=>b.classId===a.jointClassId&&b.subjectId===a.subjectId)||null;
+  }
+  const fixed=[
+   ...(w.fixed||[]).filter(f=>f.classId===a.classId&&f.subjectId===a.subjectId),
+   ...fixedRules.filter(r=>r.subjectId===a.subjectId&&(r.classId==='all'||r.classId===a.classId)).map(r=>({day:r.day,period:r.period}))
+  ];
+  // 交流授業の相手側で、週時数が共同授業分だけの場合は単独の追加候補にしない。
+  const hasParentJoint=!a.jointClassId&&data.assignments.some(b=>b.jointClassId===a.classId&&b.subjectId===a.subjectId);
+  if(hasParentJoint&&target===0&&!fixed.length)continue;
+  const jointParticipantIds=new Set([a.classId,...(a.jointClassId?[a.jointClassId]:[]),...data.assignments.filter(b=>b.jointClassId===a.classId&&b.subjectId===a.subjectId).map(b=>b.classId)]);
+  const hasFixedSlot=(w.fixed||[]).some(f=>jointParticipantIds.has(f.classId)&&f.subjectId===a.subjectId)||fixedRules.some(r=>r.subjectId===a.subjectId&&(r.classId==='all'||jointParticipantIds.has(r.classId)));
+  // 固定指定のある教科も、固定コマを確保した後であれば別時限の追加候補にできる。
+  const teacherIds=[...new Set(partner?[...(a.teacherIds||[]),...(partner.teacherIds||[])]:[...(a.teacherIds||[])])];
+  if(!teacherIds.length)continue;
+  const template={
+   id:null,classId:a.classId,subjectId:a.subjectId,teacherIds,
+   classIds:[a.classId,...(a.jointClassId?[a.jointClassId]:[])],
+   jointClassId:a.jointClassId||null,fixed:null,
+   order:data.subjects.findIndex(x=>x.id===a.subjectId)*1000+data.classes.findIndex(x=>x.id===a.classId)*100+999,
+   assignmentId:a.id,targetHours:target,extra:true
+  };
+  // 交流授業は参加する両方の学級の空きコマ候補として参照できるようにする。
+  // 配置自体は classIds 全体を同時に確保するため、片方だけに授業が重複することはない。
+  for(const ownerClassId of template.classIds){
+   const alias={...template,classId:ownerClassId};
+   alias.isLinkTarget=enabledLinks.some(r=>r.targetClassId===ownerClassId&&r.targetSubjectId===alias.subjectId);
+   alias.isLinkSource=enabledLinks.some(r=>r.sourceClassId&&alias.classIds.includes(r.sourceClassId)&&(r.sourceSubjectIds||[]).includes(alias.subjectId));
+   overflowTemplates.push(alias);
+  }
+ }
+
+ // 連動関係を有向グラフ化し、元教科→連動先の順に配置する（循環条件も検出）。
+ const graphNodes=new Set(),targetNodes=new Set();
+ for(const r of enabledLinks){
+  const tk=nodeKey(r.targetClassId,r.targetSubjectId);graphNodes.add(tk);targetNodes.add(tk);
+  for(const sid of (r.sourceSubjectIds||[]))graphNodes.add(nodeKey(r.sourceClassId,sid));
+ }
+ const depthMap=new Map([...graphNodes].map(k=>[k,Infinity]));
+ for(const k of graphNodes)if(!targetNodes.has(k))depthMap.set(k,0);
+ for(let pass=0;pass<graphNodes.size;pass++){
+  let changed=false;
+  for(const r of enabledLinks){
+   const tk=nodeKey(r.targetClassId,r.targetSubjectId);
+   const sourceDepths=(r.sourceSubjectIds||[]).map(s=>depthMap.get(nodeKey(r.sourceClassId,s))).filter(Number.isFinite);
+   if(sourceDepths.length){const d=Math.min(...sourceDepths)+1;if(d<depthMap.get(tk)){depthMap.set(tk,d);changed=true}}
+  }
+  if(!changed)break;
+ }
+ const linkDepth=t=>t.isLinkTarget?(depthMap.get(nodeKey(t.classId,t.subjectId))??Infinity):0;
+ const sourceNodeKeys=new Set();
+ for(const r of enabledLinks)for(const sid of (r.sourceSubjectIds||[]))sourceNodeKeys.add(nodeKey(r.sourceClassId,sid));
+ const linkCycleTasks=tasks.filter(t=>t.isLinkTarget&&!Number.isFinite(linkDepth(t)));
+
+ const hardNoSame=data.rules.some(r=>r.enabled&&['noSameSubjectSameDay','spread'].includes(r.type)&&r.priority==='hard');
+ const softNoSame=data.rules.some(r=>r.enabled&&['noSameSubjectSameDay','spread'].includes(r.type)&&r.priority==='soft');
+ const softRules=data.rules.filter(r=>r.enabled&&r.priority==='soft');
+ const subjectRules=data.subjectRules||[];
+ const overlaps=(a,b)=>a.some(x=>b.includes(x));
+ const matchingSubjectRules=t=>subjectRules.filter(r=>r.subjectId===t.subjectId&&(r.classId==='all'||t.classIds.includes(r.classId)));
+ const targetLinks=t=>enabledLinks.filter(r=>r.targetClassId===t.classId&&r.targetSubjectId===t.subjectId);
+ const sourceExistsAt=(t,spot,placements)=>targetLinks(t).some(r=>placements.some(p=>p.date===spot.date&&p.period===spot.period&&p.classIds.includes(r.sourceClassId)&&(r.sourceSubjectIds||[]).includes(p.task.subjectId)));
+ const isSpecialTask=t=>(t.classIds||[t.classId]).some(cid=>uidOf(data.classes,cid)?.special);
+ function conditionalBlockEffects(t,spot,placements){
+  const candidate={task:t,classIds:t.classIds||[t.classId],date:spot.date,period:spot.period};
+  const combined=[...placements,candidate],conflicts=new Map();let blocked=false;
+  for(const rule of conditionalBlockRules){
+   if(!conditionalRuleSatisfiedAt(rule,combined,spot.date,spot.period))continue;
+   if(isSpecialTask(t))blocked=true;
+   for(const p of placements){
+    if(p.date===spot.date&&Number(p.period)===Number(spot.period)&&isSpecialTask(p.task))conflicts.set(p.task.id,p);
+   }
+  }
+  return {blocked,conflicts:[...conflicts.values()]};
+ }
+ const teacherAbsent=(t,spot)=> (w.absences||[]).some(a=>(t.teacherIds||[]).includes(a.teacherId)&&a.date===spot.date&&(!a.fromPeriod||(spot.period>=a.fromPeriod&&spot.period<=a.toPeriod)));
+ const isHardSameDay=(t,placements,dayDate)=>{
+  const rules=matchingSubjectRules(t);
+  const hardRule=rules.some(r=>r.type==='noSameDay'&&r.priority==='hard');
+  if(!hardNoSame&&!hardRule)return false;
+  return placements.some(p=>p.date===dayDate&&p.task.subjectId===t.subjectId&&overlaps(p.classIds,t.classIds));
+ };
+ const hardDayAllows=(t,day)=>{
+  const prefs=matchingSubjectRules(t).filter(r=>r.type==='preferDay'&&r.priority==='hard');
+  return !prefs.length||prefs.every(r=>Number(r.day)===day);
+ };
+ const fixedSpots=t=>t.fixed?[{day:Number(t.fixed.day),period:Number(t.fixed.period)}]:null;
+ function rawSpots(t){
+  const out=[];const only=fixedSpots(t)||(t.onlySpot?[t.onlySpot]:null);
+  for(let day=0;day<5;day++)for(let period=1;period<=Number(w.periods?.[day]||0);period++){
+   if(only&&!(only.some(x=>Number(x.day)===day&&Number(x.period)===period)))continue;
+   out.push({day,period,date:dates[day]});
+  }
+  return out;
+ }
+ function allowedSpots(t,placements){
+  if(!(t.teacherIds||[]).length)return [];
+  return rawSpots(t).filter(spot=>{
+   if(!hardDayAllows(t,spot.day))return false;
+   if(t.isLinkTarget&&!sourceExistsAt(t,spot,placements))return false;
+   if(teacherAbsent(t,spot))return false;
+   if(isSpecialTask(t)&&conditionalBlockEffects(t,spot,placements).blocked)return false;
+   return true;
+  });
+ }
+ function conflictsAt(t,spot,placements){
+  const found=new Map();
+  for(const p of placements){
+   const sameTime=p.date===spot.date&&p.period===spot.period&&(
+    overlaps(p.classIds,t.classIds)||overlaps(p.task.teacherIds||[],t.teacherIds||[])
+   );
+   const hardSame=isHardSameDay(t,[p],spot.date)&&p.date===spot.date&&p.task.subjectId===t.subjectId&&overlaps(p.classIds,t.classIds);
+   if(sameTime||hardSame)found.set(p.task.id,p);
+  }
+  for(const p of conditionalBlockEffects(t,spot,placements).conflicts)found.set(p.task.id,p);
+  return [...found.values()];
+ }
+ function placementPenalty(t,spot,placements){
+  let score=0;
+  const sameDay=placements.filter(p=>p.date===spot.date&&p.task.subjectId===t.subjectId&&overlaps(p.classIds,t.classIds)).length;
+  if(softNoSame||matchingSubjectRules(t).some(r=>r.type==='noSameDay'&&r.priority==='soft'))score+=sameDay*55;
+  const dailyLoad=placements.filter(p=>p.date===spot.date&&p.classIds.includes(t.classId)).length;
+  score+=dailyLoad*1.4;
+  const samePeriod=placements.filter(p=>p.period===spot.period&&p.classIds.includes(t.classId)&&p.task.subjectId===t.subjectId).length;
+  score+=samePeriod*7;
+  const priorDays=new Set(placements.filter(p=>p.task.subjectId===t.subjectId&&p.classIds.includes(t.classId)).map(p=>dates.indexOf(p.date)));
+  if(priorDays.has(spot.day-1)||priorDays.has(spot.day+1))score+=7;
+  for(const r of softRules){
+   if(r.type==='morning'&&['数学','英語','国語'].includes(subj(t.subjectId))&&spot.period>3)score+=8;
+  }
+  for(const r of matchingSubjectRules(t)){
+   if(r.type==='preferDay'&&r.priority==='soft'&&spot.day!==Number(r.day))score+=30;
+   if(r.type==='noSameDay'&&r.priority==='soft')score+=sameDay*35;
+  }
+  // 同点の候補が固定化しないよう、ごく小さな揺らぎを付ける。
+  score+=Math.random()*0.4;
+  return score;
+ }
+ const makePlacement=(t,spot)=>({task:t.extra?{...t,onlySpot:null}:t,classIds:t.classIds.slice(),date:spot.date,day:spot.day,period:spot.period,protected:!!t.protectedAfterPlace,extra:!!t.extra});
+ function budgetExceeded(ctx){
+  if(ctx.nodes>=ctx.maxNodes||(typeof performance!=='undefined'&&performance.now()>ctx.deadline)){ctx.timedOut=true;return true;}
+  return false;
+ }
+ function placeWithRepair(t,current,depth,visited,ctx,allowDrop=false,droppedSet=new Set()){
+  if(visited.has(t.id)||budgetExceeded(ctx))return null;
+  ctx.nodes++;
+  const spots=allowedSpots(t,current);
+  const options=spots.map(spot=>{
+   const conflicts=conflictsAt(t,spot,current);
+   const immovable=conflicts.filter(p=>p.protected||p.task.fixed||visited.has(p.task.id)).length;
+   return {spot,conflicts,immovable,score:placementPenalty(t,spot,current)+conflicts.length*14+immovable*10000};
+  }).filter(x=>x.immovable===0&&(!x.conflicts.length||depth>0)).sort((a,b)=>a.score-b.score);
+  for(const option of options){
+   if(budgetExceeded(ctx))break;
+   const displaced=option.conflicts.slice().sort((a,b)=>{
+    const ac=allowedSpots(a.task,current).length,bc=allowedSpots(b.task,current).length;
+    return ac-bc;
+   });
+   const displacedIds=new Set(displaced.map(p=>p.task.id));
+   let next=current.filter(p=>!displacedIds.has(p.task.id));
+   next.push(makePlacement(t,option.spot));
+   let moves=displaced.length,failed=false;
+   const locked=new Set(visited),optionDropped=new Set(droppedSet);locked.add(t.id);
+   for(const old of displaced){
+    const moved=placeWithRepair(old.task,next,depth-1,locked,ctx,allowDrop,optionDropped);
+    if(!moved){
+     const canDrop=allowDrop&&!old.protected&&!old.task.fixed&&!old.task.isLinkSource&&!old.task.isLinkTarget&&t.classIds.length>old.classIds.length;
+     if(canDrop){optionDropped.add(old.task.id);continue}
+     failed=true;break
+    }
+    next=moved.placements;moves+=moved.moves;
+    for(const droppedId of (moved.droppedIds||[]))optionDropped.add(droppedId);
+    locked.add(old.task.id);
+   }
+   if(!failed)return {placements:next,moves,droppedIds:optionDropped};
+  }
+  return null;
+ }
+ function orderPhase(list,placements,attempt,ctx){
+  const ranked=[];
+  for(const t of list){
+   if(budgetExceeded(ctx))break;
+   ranked.push({t,available:allowedSpots(t,placements).length});
+  }
+  return ranked.sort((a,b)=>Number(!!b.t.fixed)-Number(!!a.t.fixed)||a.available-b.available||a.t.order-b.t.order||((Math.random()+attempt*0.173)%1)-0.5).map(x=>x.t);
+ }
+ function freezeWhere(placements,predicate){for(const p of placements)if(predicate(p.task))p.protected=true}
+ function runPhase(list,placements,ctx,attempt){
+  let current=placements,moves=0;
+  for(const t of orderPhase(list,current,attempt,ctx)){
+   if(budgetExceeded(ctx))break;
+   const result=placeWithRepair(t,current,4,new Set(),ctx);
+   if(result){current=result.placements;moves+=result.moves}
+  }
+  return {placements:current,moves};
+ }
+ // 固定指定がある学級・教科は、必須の固定コマがすべて配置されるまで、週時数超過分の同教科を別時限へ追加しない。
+ function fixedRequirementsSatisfied(task,placements){
+  const required=fixedRequirementCountByKey.get(nodeKey(task.classId,task.subjectId))||0;
+  if(!required)return true;
+  const placed=placements.filter(p=>p.task.subjectId===task.subjectId&&p.task.fixed&&p.classIds.includes(task.classId)).length;
+  return placed>=required;
+ }
+ // 配置済み授業を維持しつつ、担当教員・必須ルール・連動配置を守れる空きコマへ追加授業を配置する。
+ function fillRemainingSlots(initial,ctx){
+  let current=initial,moves=0,added=0;
+  const blocked=new Set(),droppedIds=new Set();
+  const totalCells=data.classes.length*dates.reduce((sum,_,day)=>sum+Number(w.periods?.[day]||0),0);
+  let guard=0;
+  while(guard++<totalCells&&!budgetExceeded(ctx)){
+   const slotOptions=[];
+   slotScan: for(let day=0;day<5;day++)for(let period=1;period<=Number(w.periods?.[day]||0);period++){
+    if(budgetExceeded(ctx))break slotScan;
+    const spot={day,period,date:dates[day]};
+    for(const c of data.classes){
+     if(budgetExceeded(ctx))break slotScan;
+     const key=`${c.id}|${spot.date}|${period}`;
+     if(blocked.has(key))continue;
+     if(current.some(p=>p.date===spot.date&&p.period===period&&p.classIds.includes(c.id)))continue;
+     const candidates=[];
+     for(const template of overflowTemplates){
+      if(template.classId!==c.id)continue;
+      const task={...template,id:id(),onlySpot:spot,protectedAfterPlace:!!(template.isLinkSource||template.isLinkTarget),extra:true};
+      if(!fixedRequirementsSatisfied(task,current))continue;
+      if(!allowedSpots(task,current).some(x=>x.date===spot.date&&x.period===period))continue;
+      const conflicts=conflictsAt(task,spot,current);
+      if(conflicts.some(p=>p.protected||p.task.fixed))continue;
+      const used=current.filter(p=>p.task.classId===task.classId&&p.task.subjectId===task.subjectId).length;
+      const target=Math.max(0,Number(task.targetHours)||0);
+      const ratioPenalty=target>0?(used/target)*18:1000+used*25;
+      const linkRank=task.isLinkSource?0:(task.isLinkTarget?1:2);
+      const score=linkRank*10000+placementPenalty(task,spot,current)+ratioPenalty+conflicts.length*35;
+      candidates.push({task,score,linkRank,conflicts:conflicts.length});
+     }
+     if(candidates.length){
+      candidates.sort((a,b)=>a.linkRank-b.linkRank||a.score-b.score);
+      slotOptions.push({key,spot,classId:c.id,candidates,linkRank:candidates[0].linkRank});
+     }
+    }
+   }
+   if(!slotOptions.length)break;
+   // 連動元の空きコマを先に確保し、次の反復で連動先を同時限へ配置できるようにする。
+   slotOptions.sort((a,b)=>Number(!!uidOf(data.classes,a.classId)?.special)-Number(!!uidOf(data.classes,b.classId)?.special)||a.linkRank-b.linkRank||a.candidates.length-b.candidates.length||a.spot.day-b.spot.day||a.spot.period-b.spot.period||a.classId.localeCompare(b.classId));
+   let progressed=false;
+   for(const slot of slotOptions){
+    for(const candidate of slot.candidates){
+     if(budgetExceeded(ctx))break;
+     // 既存授業を消して穴を作ることはしない。競合する授業は必ず別コマへ再配置できた場合だけ交換する。
+     let placed=placeWithRepair(candidate.task,current,4,new Set(),ctx,false,droppedIds);
+     if(placed){current=placed.placements;moves+=placed.moves;added++;for(const droppedId of (placed.droppedIds||[]))droppedIds.add(droppedId);progressed=true;break}
+    }
+    if(progressed)break;
+    blocked.add(slot.key);
+   }
+   if(!progressed)break;
+  }
+  return {placements:current,moves,added,droppedIds:[...droppedIds]};
+ }
+ // 通常学級の空きコマを優先して解消する。既存授業は捨てず、再配置できる場合だけ入れ替える。
+ function fillRegularClassSlots(initial,ctx){
+  let current=initial,moves=0,added=0;
+  const regularClasses=data.classes.filter(c=>!c.special);
+  const totalRegularCells=regularClasses.length*dates.reduce((sum,_,day)=>sum+Number(w.periods?.[day]||0),0);
+  let rounds=0,progress=true;
+  while(progress&&rounds++<totalRegularCells&&!budgetExceeded(ctx)){
+   progress=false;
+   const emptyCells=[];
+   scanRegular: for(let day=0;day<5;day++)for(let period=1;period<=Number(w.periods?.[day]||0);period++)for(const c of regularClasses){
+    if(budgetExceeded(ctx))break scanRegular;
+    if(!current.some(p=>p.date===dates[day]&&p.period===period&&p.classIds.includes(c.id)))emptyCells.push({classId:c.id,day,period,date:dates[day]});
+   }
+   // 選択肢の少ないセルから先に埋め、後の授業の逃げ道を残す。
+   const candidatesFor=cell=>overflowTemplates.filter(t=>t.classId===cell.classId).map(template=>{
+    if(budgetExceeded(ctx))return null;
+    const task={...template,id:id(),onlySpot:{day:cell.day,period:cell.period,date:cell.date},protectedAfterPlace:!!(template.isLinkSource||template.isLinkTarget),extra:true};
+    if(!fixedRequirementsSatisfied(task,current))return null;
+    const allowed=allowedSpots(task,current).some(x=>x.date===cell.date&&x.period===cell.period);
+    if(!allowed)return null;
+    const conflicts=conflictsAt(task,{day:cell.day,period:cell.period,date:cell.date},current);
+    if(conflicts.some(p=>p.protected||p.task.fixed))return null;
+    const linkRank=task.isLinkSource?0:(task.isLinkTarget?1:2);
+    const used=current.filter(p=>p.task.classId===task.classId&&p.task.subjectId===task.subjectId).length;
+    const target=Math.max(0,Number(task.targetHours)||0);
+    const overusePenalty=target>0&&used>=target?180+(used-target)*90:Math.max(0,used-target)*90;
+    return {task,linkRank,score:placementPenalty(task,{day:cell.day,period:cell.period,date:cell.date},current)+overusePenalty+conflicts.length*20};
+   }).filter(Boolean).sort((a,b)=>a.linkRank-b.linkRank||a.score-b.score);
+   const ranked=emptyCells.map(cell=>({cell,candidates:candidatesFor(cell)})).sort((a,b)=>a.candidates.length-b.candidates.length||a.cell.day-b.cell.day||a.cell.period-b.cell.period);
+   for(const item of ranked){
+    if(budgetExceeded(ctx))break;
+    for(const candidate of item.candidates){
+     const result=placeWithRepair(candidate.task,current,8,new Set(),ctx,false);
+     if(result){current=result.placements;moves+=result.moves;added++;progress=true;break}
+    }
+   }
+  }
+  return {placements:current,moves,added};
+ }
+ function fullScore(placements){
+  let total=0;
+  for(const p of placements){const others=placements.filter(x=>x.task.id!==p.task.id);total+=placementPenalty(p.task,p,others)}
+  return total;
+ }
+
+ let best=null,attemptsRun=0;
+ const attempts=8;
+ for(let attempt=0;attempt<attempts;attempt++){
+  // 試行間に必ず描画機会を作り、1回の同期探索も短く制限する。
+  await new Promise(resolve=>{if(typeof requestAnimationFrame==='function')requestAnimationFrame(()=>resolve());else setTimeout(resolve,0)});
+  attemptsRun=attempt+1;
+  const progressButton=$('#generate');if(progressButton)progressButton.textContent=`作成中… ${attempt+1}/${attempts}`;
+  let placements=[],relocations=0;
+  const ctx={nodes:0,maxNodes:1800,deadline:(typeof performance!=='undefined'?performance.now():Date.now())+120,timedOut:false};
+  // ① 固定指定のある通常・元教科を先に確保する。
+  let phase=runPhase(tasks.filter(t=>t.fixed&&!t.isLinkTarget),placements,ctx,attempt);placements=phase.placements;relocations+=phase.moves;
+  // ② 連動元となる授業を先に配置する。後から連動先が参照するため、配置後は固定する。
+  phase=runPhase(tasks.filter(t=>t.isLinkSource&&!t.isLinkTarget&&!t.fixed),placements,ctx,attempt);placements=phase.placements;relocations+=phase.moves;
+  freezeWhere(placements,t=>t.isLinkSource);
+  // ③ 連動先を依存関係の浅い順に配置。元教科と同じコマを候補にし、配置後は優先枠として保護。
+  const finiteDepths=[...new Set(tasks.filter(t=>t.isLinkTarget&&Number.isFinite(linkDepth(t))).map(linkDepth))].sort((a,b)=>a-b);
+  for(const depth of finiteDepths){
+   phase=runPhase(tasks.filter(t=>t.isLinkTarget&&linkDepth(t)===depth),placements,ctx,attempt);placements=phase.placements;relocations+=phase.moves;
+   freezeWhere(placements,t=>t.isLinkTarget&&linkDepth(t)<=depth);
+   freezeWhere(placements,t=>t.isLinkSource&&linkDepth(t)<=depth);
+  }
+  // 循環した連動条件は候補が成立しないため、残りの連動先は診断対象として扱う。
+  // ④ その他の授業を配置。競合時は先に置いた授業を別コマへ移して空きを作る。
+  const alreadyScheduled=t=>t.fixed&&!t.isLinkTarget||t.isLinkSource&&!t.isLinkTarget||t.isLinkTarget;
+  phase=runPhase(tasks.filter(t=>!alreadyScheduled(t)),placements,ctx,attempt);placements=phase.placements;relocations+=phase.moves;
+  // ⑤ 目安時数に達していても、担当・配置条件を守れる限り、残る学級の空きコマを追加授業で埋める。
+  // 先に通常学級の授業枠を埋める。特別支援の許可枠補充で探索資源を使い切らないようにする。
+  const normalFilled=fillRegularClassSlots(placements,ctx);placements=normalFilled.placements;relocations+=normalFilled.moves;
+  const filled=fillRemainingSlots(placements,ctx);placements=filled.placements;relocations+=filled.moves;
+
+  const basePlacedCount=placements.filter(p=>tasks.some(t=>t.id===p.task.id)).length;
+  const fixedRequiredCount=tasks.filter(t=>t.fixed).length;
+  const fixedPlacedCount=placements.filter(p=>p.task.fixed&&tasks.some(t=>t.id===p.task.id&&t.fixed)).length;
+  const linkedRequiredCount=tasks.filter(t=>t.isLinkSource||t.isLinkTarget).length;
+  const linkedPlacedCount=placements.filter(p=>(p.task.isLinkSource||p.task.isLinkTarget)&&tasks.some(t=>t.id===p.task.id)).length;
+  const extraPlacedCount=placements.filter(p=>p.extra||p.task.extra).length;
+  const occupiedCells=new Set(placements.flatMap(p=>p.classIds.map(cid=>`${cid}|${p.date}|${p.period}`))).size;
+  const regularClassIds=new Set(data.classes.filter(c=>!c.special).map(c=>c.id));
+  const regularOccupiedCells=new Set(placements.flatMap(p=>p.classIds.filter(cid=>regularClassIds.has(cid)).map(cid=>`${cid}|${p.date}|${p.period}`))).size;
+  const score=fullScore(placements);
+  const result={placements,placedCount:placements.length,basePlacedCount,fixedRequiredCount,fixedPlacedCount,linkedRequiredCount,linkedPlacedCount,extraPlacedCount,occupiedCells,regularOccupiedCells,droppedIds:filled.droppedIds||[],totalPenalty:score,relocations,searchNodes:ctx.nodes};
+  // 固定指定を最優先で満たす → 連動授業を確保 → 通常学級の空きを減らす → 配置数 → 希望条件。
+  const candidateMetrics=[result.fixedPlacedCount,result.linkedPlacedCount,result.regularOccupiedCells,result.occupiedCells,result.basePlacedCount,-result.totalPenalty,-result.relocations];
+  const bestMetrics=best?[best.fixedPlacedCount,best.linkedPlacedCount,best.regularOccupiedCells,best.occupiedCells,best.basePlacedCount,-best.totalPenalty,-best.relocations]:null;
+  let better=!best;
+  if(best){for(let i=0;i<candidateMetrics.length;i++){if(candidateMetrics[i]!==bestMetrics[i]){better=candidateMetrics[i]>bestMetrics[i];break}}}
+  if(better)best=result;
+  const maxCells=data.classes.length*dates.reduce((sum,_,day)=>sum+Number(w.periods?.[day]||0),0);
+  const maxRegularCells=regularClassIds.size*dates.reduce((sum,_,day)=>sum+Number(w.periods?.[day]||0),0);
+  if(best.regularOccupiedCells>=maxRegularCells&&best.fixedPlacedCount>=best.fixedRequiredCount&&attempt>=1)break;
+ }
+
+ function diagnose(t,placements){
+  if(!(t.teacherIds||[]).length)return '担当教員が未設定です';
+  const base=rawSpots(t);
+  if(!base.length)return t.fixed?'固定指定の曜日・時限が、この週の授業可能枠（休業日・時限数）にありません':'この週に授業可能な曜日・時限がありません';
+  const byDay=base.filter(s=>hardDayAllows(t,s.day));
+  if(!byDay.length)return '必須の曜日指定が複数競合しているか、授業可能日と一致していません';
+  const bySame=byDay;
+  const links=bySame.filter(s=>!t.isLinkTarget||sourceExistsAt(t,s,placements));
+  if(isSpecialTask(t)&&links.some(s=>conditionalBlockEffects(t,s,placements).blocked))return '1年生・2年生の条件付き配置禁止ルールが同じ時間に成立しています';
+  if(!links.length){
+   const rules=targetLinks(t);const sources=rules.flatMap(r=>(r.sourceSubjectIds||[]).map(s=>`${cls(r.sourceClassId)}の${subj(s)}`));
+   return `連動元の授業が同じ時限に配置されていません（${[...new Set(sources)].join('・')||'連動条件'}）`;
+  }
+  const available=links.filter(s=>!teacherAbsent(t,s));
+  if(!available.length)return '担当教員の年休・出張・研修・病休と候補時間が重なっています';
+  let classBlocked=0,teacherBlocked=0,hardBlocked=0,sameDayBlocked=0,free=0;
+  for(const spot of available){
+   const cs=conflictsAt(t,spot,placements);
+   if(!cs.length){free++;continue}
+   if(cs.some(p=>overlaps(p.classIds,t.classIds)&&p.date===spot.date&&p.period===spot.period))classBlocked++;
+   if(cs.some(p=>overlaps(p.task.teacherIds||[],t.teacherIds||[])&&p.date===spot.date&&p.period===spot.period))teacherBlocked++;
+   if(cs.some(p=>isHardSameDay(t,[p],spot.date)&&p.date===spot.date&&p.task.subjectId===t.subjectId))sameDayBlocked++;
+   if(cs.some(p=>p.protected||p.task.fixed))hardBlocked++;
+  }
+  if(free)return '配置候補はありますが、再配置探索の上限内で解決できる組み合わせを見つけられませんでした';
+  const causes=[];
+  if(teacherBlocked)causes.push('担当教員の同時刻重複');
+  if(classBlocked)causes.push('学級の授業枠の重複');
+  if(sameDayBlocked)causes.push('必須の同一教科・同日配置禁止');
+  if(hardBlocked)causes.push('固定指定・連動配置済みの授業との競合');
+  return causes.length?`候補時間が既配置の授業と競合しています（${[...new Set(causes)].join('／')}）`:'他の必須条件との競合により配置できません';
+ }
+
+ // 既存の実施済み記録は、同じ学級・日付・時限・教科の授業が残る場合に引き継ぐ。
+ const newSlots=[];
+ for(const p of best.placements){
+  const t=p.task;
+  for(const classId of t.classIds){
+   newSlots.push({id:id(),date:p.date,period:p.period,classId,subjectId:t.subjectId,teacherIds:t.teacherIds.slice(),status:'planned',jointGroup:t.jointClassId?t.id:null,sourceTaskId:t.id,fixed:!!t.fixed,extra:!!(p.extra||t.extra)});
+  }
+ }
+ // 最終確定直前に条件付き配置禁止を再判定する。
+ // 通常学級の授業を最後に補充した結果、あとから禁止条件が成立した場合も、特別支援側だけを空きにする。
+ const blockedSpecialPeriods=new Set();
+ for(const rule of conditionalBlockRules){
+  for(let day=0;day<5;day++)for(let period=1;period<=Number(w.periods?.[day]||0);period++){
+   const date=dates[day];
+   if(conditionalRuleSatisfiedAt(rule,newSlots,date,period))blockedSpecialPeriods.add(`${date}|${period}`);
+  }
+ }
+ if(blockedSpecialPeriods.size){
+  for(let i=newSlots.length-1;i>=0;i--){
+   const slot=newSlots[i];
+   if(uidOf(data.classes,slot.classId)?.special&&blockedSpecialPeriods.has(`${slot.date}|${slot.period}`))newSlots.splice(i,1);
+  }
+ }
+ const completed=(w.slots||[]).filter(s=>s.status==='done');
+ const lost=completed.filter(old=>!newSlots.some(n=>n.classId===old.classId&&n.date===old.date&&n.period===old.period&&n.subjectId===old.subjectId));
+ if(lost.length&&!confirm(`再作成後に一致する授業がなく、実施済み記録が${lost.length}件引き継げません。続行しますか？`))return;
+ for(const old of completed){
+  const match=newSlots.find(n=>n.classId===old.classId&&n.date===old.date&&n.period===old.period&&n.subjectId===old.subjectId);
+  if(match)match.status='done';
+ }
+ const missing=tasks.filter(t=>!best.placements.some(p=>p.task.id===t.id));
+ const grouped=new Map();
+ for(const t of missing){
+  const key=t.classId+'|'+t.subjectId;
+  if(!grouped.has(key))grouped.set(key,{classId:t.classId,subjectId:t.subjectId,count:0,reasons:{}});
+  const row=grouped.get(key);row.count++;
+  const reason=(best.droppedIds||[]).includes(t.id)?'週時数は目安のため、空きコマを優先して別の授業と入れ替えました':diagnose(t,best.placements);row.reasons[reason]=(row.reasons[reason]||0)+1;
+ }
+ // 配置できなかった学級コマを集計し、空きの原因も分類する。
+ const emptyGroups=new Map();let remainingEmpty=0,normalEmpty=0,specialEmpty=0,conditionalSpecialEmpty=0;
+ const availableCells= data.classes.length*dates.reduce((sum,_,day)=>sum+Number(w.periods?.[day]||0),0);
+ function emptyReason(classId,spot){
+  const candidates=overflowTemplates.filter(t=>t.classId===classId);
+  if(!candidates.length){
+   const registered=data.assignments.filter(a=>a.classId===classId||a.jointClassId===classId);
+   const hasTeacher=registered.some(a=>(a.teacherIds||[]).length);
+   const missingTeacher=registered.some(a=>!(a.teacherIds||[]).length);
+   if(hasTeacher)return '登録済みの教科は固定配置・交流配置などの条件があり、別時限の追加候補にできません';
+   if(missingTeacher)return '担当授業は登録されていますが、担当教員が未設定';
+   return '担当授業・担当教員が未登録';
+  }
+  let absent=false,link=false,conditionalBlocked=false,teacher=false,hardDay=false,other=false,sameDayRule=false;
+  for(const template of candidates){
+   if(!hardDayAllows(template,spot.day)){hardDay=true;continue}
+   if(isSpecialTask(template)&&conditionalBlockEffects(template,spot,best.placements).blocked){conditionalBlocked=true;continue}
+   if(template.isLinkTarget&&!sourceExistsAt(template,spot,best.placements)){link=true;continue}
+   if(teacherAbsent(template,spot)){absent=true;continue}
+   const conflicts=conflictsAt(template,spot,best.placements);
+   if(!conflicts.length)return '再配置探索の上限、または他の組合せとの競合';
+   if(conflicts.some(p=>overlaps(p.task.teacherIds||[],template.teacherIds||[])&&p.date===spot.date&&p.period===spot.period))teacher=true;
+   if(conflicts.some(p=>p.date===spot.date&&p.period===spot.period&&overlaps(p.classIds,template.classIds)))other=true;
+   if(conflicts.some(p=>p.date===spot.date&&p.task.subjectId===template.subjectId&&overlaps(p.classIds,template.classIds)))sameDayRule=true;
+   if(conflicts.some(p=>p.protected||p.task.fixed))other=true;
+  }
+  if(conditionalBlocked)return '1年生・2年生の指定教科が同じ時間にあるため、特別支援学級の授業を配置禁止';
+  if(link&&!absent&&!teacher&&!other&&!hardDay)return '連動元の教科が同じ時限に配置されていない';
+  if(absent&&!teacher&&!other)return '担当可能な教員が年休・出張・研修・病休';
+  if(teacher)return '担当教員が同時刻に別の学級を担当';
+  if(sameDayRule)return '必須の同一教科・同日配置禁止';
+  if(other)return '学級の別授業、固定指定、連動配置との競合';
+  if(hardDay)return '必須の曜日指定と授業可能日が一致しない';
+  if(link)return '連動元の教科が同じ時限に配置されていない';
+  return '配置ルールなどの条件に合う担当授業がない';
+ }
+ for(let day=0;day<5;day++)for(let period=1;period<=Number(w.periods?.[day]||0);period++)for(const c of data.classes){
+  const occupied=newSlots.some(s=>s.classId===c.id&&s.date===dates[day]&&s.period===period);
+  if(occupied)continue;
+  remainingEmpty++;
+  const reason=emptyReason(c.id,{day,period,date:dates[day]});
+  if(c.special){specialEmpty++;if(reason.includes('配置禁止'))conditionalSpecialEmpty++}else normalEmpty++;
+  const key=c.id+'|'+reason;
+  if(!emptyGroups.has(key))emptyGroups.set(key,{classId:c.id,reason,count:0,slots:[]});
+  const row=emptyGroups.get(key);row.count++;row.slots.push(`${DAYS[day]}${period}限`);
+ }
+ const baselinePlacedCount=best.placements.filter(p=>tasks.some(t=>t.id===p.task.id)).length;
+ const extraPlacedCount=best.placements.filter(p=>p.extra||p.task.extra).length;
+ const fixedTasks=tasks.filter(t=>t.fixed);
+ const fixedUnplaced=fixedTasks.filter(t=>{const p=best.placements.find(x=>x.task.id===t.id);return !p||p.date!==dates[Number(t.fixed.day)]||Number(p.period)!==Number(t.fixed.period)}).map(t=>{const p=best.placements.find(x=>x.task.id===t.id);return {classId:t.classId,subjectId:t.subjectId,day:Number(t.fixed.day),period:Number(t.fixed.period),reason:p?'指定外の曜日・時限に配置されています':diagnose(t,best.placements)}});
+ const orphanFixedRules=fixedRules.filter(r=>!data.assignments.some(a=>a.subjectId===r.subjectId&&(r.classId==='all'||r.classId===a.classId))).map(r=>({classId:r.classId,subjectId:r.subjectId,day:Number(r.day),period:Number(r.period)}));
+ // UI登録の固定ルールも、生成タスクとは独立して最終成果物を照合する。
+ const fixedRuleFailures=[];
+ for(const r of fixedRules){
+  const applicable=data.assignments.filter(a=>a.subjectId===r.subjectId&&(r.classId==='all'||r.classId===a.classId));
+  for(const a of applicable){
+   const day=Number(r.day),period=Number(r.period),date=dates[day];
+   if(!date||!Number.isInteger(period)||period<1||period>Number(w.periods?.[day]||0)){
+    fixedRuleFailures.push(`${cls(a.classId)} ${subj(r.subjectId)}：指定した${DAYS[day]||''}曜日${period}時間目は、その週の授業可能枠にありません`);continue;
+   }
+   const matches=newSlots.filter(x=>x.classId===a.classId&&x.subjectId===r.subjectId&&x.date===date&&Number(x.period)===period);
+   if(matches.length!==1)fixedRuleFailures.push(`${cls(a.classId)} ${subj(r.subjectId)}：${DAYS[day]}曜日${period}時間目に正確に1コマ配置されていません`);
+  }
+ }
+ // 安全ゲート：通常学級の全コマと全固定指定が成立し、必須違反がない場合だけ確定する。
+ const hardIssuePattern=/教員重複|学級重複|勤務不可|必須ルール違反|必須の曜日指定|固定指定|連動配置条件|条件付き配置禁止ルール違反/;
+ const hardIssues=checkIssues({...w,slots:newSlots}).filter(issue=>hardIssuePattern.test(issue));
+ const missingRegularCells=[];
+ for(let day=0;day<5;day++)for(let period=1;period<=Number(w.periods?.[day]||0);period++)for(const c of data.classes.filter(x=>!x.special)){
+  const count=newSlots.filter(x=>x.classId===c.id&&x.date===dates[day]&&Number(x.period)===period).length;
+  if(count!==1)missingRegularCells.push({classId:c.id,day,period,date:dates[day],count});
+ }
+ // 空き数は検証器の結果から再計算し、集計表示の不整合を防ぐ。
+ normalEmpty=missingRegularCells.filter(x=>x.count===0).length;
+ const duplicateRegularCells=missingRegularCells.filter(x=>x.count>1).length;
+ const specialEmptyVerified=data.classes.filter(c=>c.special).reduce((sum,c)=>sum+dates.reduce((n,date,day)=>n+Array.from({length:Number(w.periods?.[day]||0)},(_,i)=>i+1).filter(period=>!newSlots.some(x=>x.classId===c.id&&x.date===date&&Number(x.period)===period)).length,0),0);
+ specialEmpty=specialEmptyVerified;
+ remainingEmpty=normalEmpty+specialEmpty;
+ const strictFailures=[];
+ if(fixedUnplaced.length)strictFailures.push(...fixedUnplaced.map(x=>`${cls(x.classId)} ${subj(x.subjectId)}：${DAYS[x.day]||''}曜日${x.period}時間目の固定配置が成立しません（${x.reason}）`));
+ if(orphanFixedRules.length)strictFailures.push(...orphanFixedRules.map(x=>`${x.classId==='all'?'全学級':cls(x.classId)} ${subj(x.subjectId)}：固定指定がありますが担当授業が未登録です`));
+ if(fixedRuleFailures.length)strictFailures.push(...fixedRuleFailures);
+ if(missingRegularCells.length)strictFailures.push(...missingRegularCells.slice(0,12).map(x=>`${cls(x.classId)} ${DAYS[x.day]}曜日${x.period}時間目が未配置です`));
+ if(missingRegularCells.length>12)strictFailures.push(`ほか ${missingRegularCells.length-12} コマの通常学級の空き・重複があります`);
+ if(duplicateRegularCells)strictFailures.push(`通常学級で複数授業が同じコマに重なっている箇所が ${duplicateRegularCells} コマあります`);
+ if(hardIssues.length)strictFailures.push(...hardIssues.slice(0,20));
+ if(strictFailures.length){
+  // 不完全な候補は保存せず、直前の時間割を維持する。
+  const failureSummary={status:'failed',generatedAt:new Date().toISOString(),targetCount:tasks.length,placedCount:baselinePlacedCount,fixedRequiredCount:fixedTasks.length,fixedPlacedCount:fixedTasks.length-fixedUnplaced.length,fixedUnplaced,orphanFixedRules,fixedRuleFailures,extraPlacedCount,remainingEmpty,normalEmpty,specialEmpty,conditionalSpecialEmpty,availableCells,unplaced:[...grouped.values()],emptyGroups:[...emptyGroups.values()],attempts:attemptsRun,relocations:best.relocations,searchNodes:best.searchNodes,failureReasons:[...new Set(strictFailures)],strategy:'固定配置と通常学級全コマの成立を検証。条件を満たさない候補は確定せず、既存時間割を維持'};
+  w.generationSummary=failureSummary;
+  log(w,`時間割の自動作成を中止（通常学級の未配置 ${missingRegularCells.length}、固定未達 ${fixedUnplaced.length}、必須違反 ${hardIssues.length}）`);
+  await save();render();
+  toast(`安全条件を満たせないため時間割を確定しませんでした。通常学級の未配置 ${missingRegularCells.length} コマ、固定未達 ${fixedUnplaced.length} 件です。自動チェックを確認してください。`);
+  return;
+ }
+ w.slots=newSlots;
+ w.generationSummary={
+  status:'success',generatedAt:new Date().toISOString(),targetCount:tasks.length,placedCount:baselinePlacedCount,
+  fixedRequiredCount:fixedTasks.length,fixedPlacedCount:fixedTasks.length-fixedUnplaced.length,fixedUnplaced,orphanFixedRules,fixedRuleFailures,
+  extraPlacedCount,remainingEmpty,normalEmpty,specialEmpty,conditionalSpecialEmpty,availableCells,
+  unplaced:[...grouped.values()],emptyGroups:[...emptyGroups.values()],
+  attempts:attemptsRun,relocations:best.relocations,searchNodes:best.searchNodes,
+  strategy:'固定指定を最優先で確保→連動配置→その他の必須条件→通常学級の空きコマを授業の再配置で補充→特別支援の許可枠を補充→曜日分散',
+  linkCycles:linkCycleTasks.map(t=>`${cls(t.classId)} ${subj(t.subjectId)}`)
+ };
+ const missingCount=tasks.length-baselinePlacedCount;
+ log(w,`時間割を自動作成（目安授業 ${baselinePlacedCount}/${tasks.length}、追加配置 ${extraPlacedCount}、空きコマ ${remainingEmpty}、再配置 ${best.relocations} 回）`);
+ await save();
+ render();
+ if(fixedUnplaced.length||orphanFixedRules.length||fixedRuleFailures.length){
+  toast(`固定指定を確認できなかったため、時間割は確定していません。自動チェックを確認してください。`);
+ }else if(normalEmpty){
+  toast(`通常学級の空きが ${normalEmpty} コマ残ったため、時間割は確定していません。自動チェックを確認してください。`);
+ }else toast(`時間割を作成しました。通常学級の空きは0コマです。特別支援の空き ${specialEmpty} コマ（配置禁止 ${conditionalSpecialEmpty} コマ）、追加配置 ${extraPlacedCount} コマ。`);
+}
+function exportSchedule(){let w=curWeek();if(!w.slots.length)return toast('出力する時間割がありません');if(!window.XLSX)return toast('Excel出力ライブラリを読み込めませんでした。');let wb=XLSX.utils.book_new(),dates=weekDates(w),rows=[['日付','曜日','時限','学級','教科','担当教員','実施状況']];w.slots.forEach(s=>rows.push([s.date,DAYS[dates.indexOf(s.date)]+'曜日',s.period,cls(s.classId),subj(s.subjectId),teacherNames(s.teacherIds),s.status==='done'?'実施済み':s.status==='canceled'?'未実施':'予定']));XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rows),'全校時間割');for(const t of data.teachers){let r=[['日付','曜日','時限','学級','教科','実施状況']];w.slots.filter(s=>s.teacherIds.includes(t.id)).forEach(s=>r.push([s.date,DAYS[dates.indexOf(s.date)]+'曜日',s.period,cls(s.classId),subj(s.subjectId),s.status==='done'?'実施済み':s.status==='canceled'?'未実施':'予定']));XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(r),t.name.slice(0,25))}XLSX.writeFile(wb,`時間割_${w.startDate}.xlsx`)}
+function exportActual(){let year=activeAcademicYear??academicYear(dateISO(new Date())),weeks=data.weeks.filter(w=>academicYear(w.startDate)===year),rows=[['年度',year],['学年','学級','教科','実施時数']];for(const c of data.classes)for(const s of data.subjects){let n=weeks.reduce((v,w)=>v+(w.slots||[]).filter(x=>x.classId===c.id&&x.subjectId===s.id&&x.status==='done').length,0);rows.push([c.grade?c.grade+'年':'特別支援',c.name,s.name,n])}let wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rows),'実施時数');XLSX.writeFile(wb,'授業実施時数.xlsx')}
+// entry and navigation
+$('#appView').addEventListener('click',event=>{const navButton=event.target.closest('.nav[data-page]');if(navButton){event.preventDefault();nav(navButton.dataset.page);return}const gotoButton=event.target.closest('[data-goto]');if(gotoButton){event.preventDefault();nav(gotoButton.dataset.goto)}});$('#demoBtn').onclick=()=>{let old=localStorage.getItem('sf_demo_data');try{data=old?JSON.parse(old):demoData();data.subjectRules=data.subjectRules||[];data.rules=data.rules||[];data.classes=data.classes||[];data.teachers=data.teachers||[];data.subjects=data.subjects||[];data.assignments=data.assignments||[];data.weeks=data.weeks||[];if(migrateTechnicalHome(data))saveLocal()}catch{data=demoData()}user=null;school=null;role='editor';activeWeekId=null;ensureWeek();showApp()};$('#saveConn').onclick=()=>{try{localStorage.setItem('sf_url',$('#sbUrl').value.trim());localStorage.setItem('sf_key',$('#sbKey').value.trim());toast('接続設定を保存しました')}catch(e){setMsg(e.message)}};$('#loginBtn').onclick=()=>auth('login');$('#signupBtn').onclick=()=>auth('signup');$('#logoutBtn').onclick=async()=>{if(sb)await sb.auth.signOut();user=null;school=null;data=null;showLogin()};$('#showConnectHelp').onclick=()=>{setMsg('README_はじめに.txt の「クラウド共有の設定」を参照してください。SupabaseでSQLを実行し、Project URLとPublishable keyを設定します。')};$('#sbUrl').value=localStorage.getItem('sf_url')||'';$('#sbKey').value=localStorage.getItem('sf_key')||'';
+})();
+</script></body></html>
